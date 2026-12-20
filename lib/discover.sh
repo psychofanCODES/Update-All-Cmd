@@ -257,7 +257,7 @@ discover_environment() {
   [ "$_ua_has_code" = 1 ] && _ua_planned_keys+=("code")
   [ "$_ua_has_codium" = 1 ] && _ua_planned_keys+=("codium")
   [ "$_ua_has_code_insiders" = 1 ] && _ua_planned_keys+=("code-insiders")
-  _ua_planned_keys+=("apt-cleanup" "workstation-cleanup" "safety-osv" "safety-ports")
+  _ua_planned_keys+=("apt-cleanup" "workstation-cleanup" "safety-osv" "safety-ports" "safety-ai" "safety-routine")
 
   _ua_step_total="${#_ua_planned_keys[@]}"
   if declare -F timings_set_planned_keys >/dev/null 2>&1; then

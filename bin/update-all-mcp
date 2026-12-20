@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Stdio MCP server entrypoint for update-all & Safety Coach.
+# Public-safe: zero secrets, zero network ports opened, zero third-party deps.
+set -euo pipefail
+
+_ua_mcp_resolve_dir() {
+  local src="${BASH_SOURCE[0]}" dir target
+  while [ -L "$src" ]; do
+    dir="$(cd -P "$(dirname "$src")" >/dev/null 2>&1 && pwd)"
+    target="$(readlink "$src")"
+    case "$target" in
+      /*) src="$target" ;;
+      *)  src="$dir/$target" ;;
+    esac
+  done
+  cd -P "$(dirname "$src")" >/dev/null 2>&1 && pwd
+}
+
+if ! command -v python3 >/dev/null 2>&1; then
+  printf 'update-all-mcp: python3 is required to run the MCP server\n' >&2
+  exit 1
+fi
+
+bin_dir="$(_ua_mcp_resolve_dir)"
+exec python3 "${bin_dir}/../mcp/update_all_mcp.py" "$@"

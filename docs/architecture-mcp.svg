@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 560" width="1120" height="560" role="img" aria-label="update-all Architecture: Human CLI and AI Agent stdio MCP Server sharing the Hardened Safety Coach and Guardrail Core">
+  <defs>
+    <linearGradient id="archBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b101b"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+    <linearGradient id="coreGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1c2436"/>
+      <stop offset="100%" stop-color="#131926"/>
+    </linearGradient>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/>
+    </marker>
+    <marker id="arrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2dd4bf"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#4ade80"/>
+    </marker>
+    <style>
+      .h1 { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 20px; font-weight: 700; fill: #f8fafc; }
+      .sub { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 13px; fill: #94a3b8; }
+      .cardTitle { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 15px; font-weight: 700; fill: #f8fafc; }
+      .tag { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; font-weight: 700; }
+      .body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 12.5px; fill: #cbd5e1; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; fill: #fde68a; }
+      .muted { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; fill: #94a3b8; }
+    </style>
+  </defs>
+
+  <rect x="6" y="6" width="1108" height="548" rx="16" fill="url(#archBg)" stroke="#263042" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="36" y="44" class="h1">One-Stop Workstation Updater &amp; Safety Coach — For Humans and AI Agents</text>
+  <text x="36" y="66" class="sub">Local-first · Zero network ports opened · Plain-English guidance · Hard code-enforced guardrails against reckless autonomous AI</text>
+
+  <!-- Left Column: Human CLI -->
+  <rect x="34" y="94" width="305" height="232" rx="12" fill="url(#coreGrad)" stroke="#f59e0b" stroke-width="1.5"/>
+  <rect x="50" y="108" width="96" height="22" rx="11" fill="#451a03"/>
+  <text x="98" y="123" text-anchor="middle" class="tag" fill="#fbbf24">HUMAN CLI</text>
+  <text x="50" y="152" class="cardTitle">Interactive Terminal TUI</text>
+  <text x="50" y="176" class="mono">$ update-all</text>
+  <text x="50" y="196" class="mono">$ update-all --all --safety-log</text>
+  <text x="50" y="216" class="mono">$ update-all --safety-only</text>
+  <line x1="50" y1="232" x2="322" y2="232" stroke="#334155" stroke-width="1"/>
+  <text x="50" y="254" class="body">• Zero-stall live streaming + 2-row ETA dock</text>
+  <text x="50" y="275" class="body">• Plain-English INSIGHT cards (no jargon)</text>
+  <text x="50" y="296" class="body">• [a] Allowlist trusted taps/ports on this PC</text>
+  <text x="50" y="317" class="body">• [l] Export 0600 JSON + MD safety handoff</text>
+
+  <!-- Right Column: AI Agents via MCP -->
+  <rect x="781" y="94" width="305" height="232" rx="12" fill="url(#coreGrad)" stroke="#2dd4bf" stroke-width="1.5"/>
+  <rect x="797" y="108" width="128" height="22" rx="11" fill="#042f2e"/>
+  <text x="861" y="123" text-anchor="middle" class="tag" fill="#2dd4bf">STDIO MCP SERVER</text>
+  <text x="797" y="152" class="cardTitle">AI Agents (Zero-Dep MCP)</text>
+  <text x="797" y="176" class="mono">$ update-all-mcp</text>
+  <text x="797" y="196" class="muted">Antigravity · Codex · Claude · Hermes</text>
+  <line x1="797" y1="212" x2="1069" y2="212" stroke="#334155" stroke-width="1"/>
+  <text x="797" y="234" class="body">• Strictly stdio (opens 0 network ports)</text>
+  <text x="797" y="255" class="body">• Dual-gate apply: dry_run=false + confirm</text>
+  <text x="797" y="276" class="body">• Firmware &amp; auto-delete permanently blocked</text>
+  <text x="797" y="297" class="body">• flock lock + 60s cooldown + 0600 audit log</text>
+  <text x="797" y="317" class="body">• Prompt-injection tags on external CVEs</text>
+
+  <!-- Center Column: Hardened Safety Coach Core -->
+  <rect x="380" y="94" width="360" height="232" rx="12" fill="#171f30" stroke="#6366f1" stroke-width="1.6"/>
+  <rect x="396" y="108" width="174" height="22" rx="11" fill="#1e1b4b"/>
+  <text x="483" y="123" text-anchor="middle" class="tag" fill="#a5b4fc">SAFETY COACH CORE</text>
+  <text x="396" y="152" class="cardTitle">Smart Edge-Case &amp; AI Surface Audit</text>
+  <text x="396" y="178" class="body">1. <tspan fill="#fbbf24" font-weight="700">Zero-Lockout Ports:</tspan> filters Tailscale/VPN,</text>
+  <text x="412" y="196" class="body">SSH :22, mDNS, WS-Discovery, ephemeral UDP</text>
+  <text x="396" y="218" class="body">2. <tspan fill="#f87171" font-weight="700">Local AI Threats:</tspan> 0.0.0.0 LLM/agent ports,</text>
+  <text x="412" y="236" class="body">unpinned npx/uvx MCPs, YOLO configs, keys</text>
+  <text x="396" y="258" class="body">3. <tspan fill="#4ade80" font-weight="700">Supply Chain:</tspan> OSV MAL-* + CVSS 3.1 + Brew</text>
+  <text x="396" y="280" class="body">4. <tspan fill="#67e8f9" font-weight="700">Routine Hygiene:</tspan> reboot-required, SSH auth,</text>
+  <text x="412" y="298" class="body">usrmerge-safe PATH &amp; UPG-safe permissions</text>
+  <text x="396" y="318" class="muted">Redacts secrets before printing or saving (0600)</text>
+
+  <!-- Arrows top -->
+  <line x1="339" y1="210" x2="376" y2="210" stroke="#f59e0b" stroke-width="2" marker-end="url(#arrowAmber)"/>
+  <line x1="781" y1="210" x2="744" y2="210" stroke="#2dd4bf" stroke-width="2" marker-end="url(#arrowTeal)"/>
+
+  <!-- Bottom Row: 3 Cards -->
+  <line x1="560" y1="326" x2="560" y2="366" stroke="#4ade80" stroke-width="2" marker-end="url(#arrowGreen)"/>
+  <line x1="186" y1="326" x2="186" y2="366" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="5,4" marker-end="url(#arrowAmber)"/>
+  <line x1="934" y1="326" x2="934" y2="366" stroke="#2dd4bf" stroke-width="1.8" stroke-dasharray="5,4" marker-end="url(#arrowTeal)"/>
+
+  <!-- Bottom Left: Universal Updaters -->
+  <rect x="34" y="370" width="335" height="156" rx="12" fill="url(#coreGrad)" stroke="#334155" stroke-width="1.2"/>
+  <text x="52" y="398" class="cardTitle">Universal Linux Updaters</text>
+  <text x="52" y="422" class="body">• OS: apt, dnf5/dnf, rpm-ostree, pacman,</text>
+  <text x="64" y="440" class="body">zypper, apk, xbps, snap, flatpak</text>
+  <text x="52" y="462" class="body">• Dev: brew, node/mise/bun/deno, npm,</text>
+  <text x="64" y="480" class="body">uv, pipx, rustup/cargo, gh, code, codex</text>
+  <text x="52" y="504" class="muted">Manual: repos, containers, LLM weights</text>
+
+  <!-- Bottom Center: AI Safety Log Handoff -->
+  <rect x="392" y="370" width="336" height="156" rx="12" fill="url(#coreGrad)" stroke="#22c55e" stroke-width="1.2"/>
+  <text x="410" y="398" class="cardTitle">Redacted AI Safety Log (0600)</text>
+  <text x="410" y="422" class="mono">latest.json + latest.md</text>
+  <text x="410" y="446" class="body">• Actionable findings + blast-radius tags</text>
+  <text x="410" y="466" class="body">• Full suppressed-safe inventory (why skipped)</text>
+  <text x="410" y="486" class="body">• Built-in AI guardrails &amp; prompt-injection notice</text>
+  <text x="410" y="508" class="muted">~/.local/state/update-all/safety-logs/</text>
+
+  <!-- Bottom Right: Local Trust Allowlist -->
+  <rect x="751" y="370" width="335" height="156" rx="12" fill="url(#coreGrad)" stroke="#334155" stroke-width="1.2"/>
+  <text x="769" y="398" class="cardTitle">User Allowlist &amp; Audit Trail</text>
+  <text x="769" y="422" class="mono">safety-allowlist.conf (0600)</text>
+  <text x="769" y="446" class="body">• Trust intentional taps, LAN shares, or MCPs</text>
+  <text x="769" y="466" class="body">• MAL-* &amp; CRITICAL can NEVER be allowlisted</text>
+  <text x="769" y="486" class="body">• Every MCP call logged to mcp-audit.jsonl</text>
+  <text x="769" y="508" class="muted">~/.config/update-all/safety-allowlist.conf</text>
+</svg>

@@ -19,6 +19,10 @@ UPDATE_ALL_WATCHER="${UPDATE_ALL_WATCHER:-hybrid}"
 UPDATE_ALL_BAR="${UPDATE_ALL_BAR:-bottom}"
 UPDATE_ALL_SECURITY_SCAN="${UPDATE_ALL_SECURITY_SCAN:-1}"
 UPDATE_ALL_NONINTERACTIVE="${UPDATE_ALL_NONINTERACTIVE:-0}"
+UPDATE_ALL_SAFETY_ONLY="${UPDATE_ALL_SAFETY_ONLY:-0}"
+UPDATE_ALL_SAFETY_LOG_FLAG="${UPDATE_ALL_SAFETY_LOG_FLAG:-0}"
+UPDATE_ALL_SAFETY_LOG_PATH="${UPDATE_ALL_SAFETY_LOG_PATH:-}"
+UPDATE_ALL_JSON_OUT="${UPDATE_ALL_JSON_OUT:-0}"
 UPDATE_ALL_DRY_RUN=0
 UPDATE_ALL_FIRMWARE_FLAG=0
 UPDATE_ALL_TIMINGS_FILE="${UPDATE_ALL_TIMINGS_FILE:-${XDG_CACHE_HOME:-$HOME/.cache}/update-all/timings.tsv}"
@@ -131,6 +135,12 @@ declare -a _ua_sec_summary=()
 declare -a _ua_sec_remedy_desc=()
 declare -a _ua_sec_remedy_cmd=()
 declare -a _ua_sec_alt_cmd=()
+declare -a _ua_sec_risk=()
+declare -a _ua_sec_allow_key=()
+declare -a _ua_sec_evidence=()
+declare -a _ua_sec_suppressed_cat=()
+declare -a _ua_sec_suppressed_item=()
+declare -a _ua_sec_suppressed_reason=()
 
 declare -a _ua_timing_keys=()
 declare -a _ua_timing_secs=()
@@ -164,6 +174,7 @@ if [ "${_UA_BUNDLED:-0}" != 1 ]; then
     updaters.sh \
     cleanup.sh \
     safety_coach.sh \
+    safety_audit.sh \
     receipt.sh; do
     if [ ! -r "$_ua_lib_dir/$_ua_mod" ]; then
       printf 'update-all: missing module %s\n' "$_ua_lib_dir/$_ua_mod" >&2
@@ -194,7 +205,10 @@ Options:
   --firmware                   Opt in to applying installable Linux firmware updates (fwupdmgr).
   --no-anim                    Disable live watcher animations and pinned TUI bar.
   --no-color                   Disable ANSI color output (also honors NO_COLOR).
-  --no-security-scan           Skip OSV malicious/advisory and open-port Safety Coach scans.
+  --no-security-scan           Skip OSV, open-port, local AI surface, and routine Safety Coach scans.
+  --safety-only                Run Safety Coach security & local AI checks only (no package updates).
+  --safety-log[=PATH]          Export a redacted JSON + Markdown safety report for AI agents at run end.
+  --json                       With --safety-only, emit the structured JSON safety report to stdout.
   --non-interactive            Never prompt for keyboard input (print actionable remedies instead).
   --watcher=MODE               Live watcher style: hybrid (default), braille, or anthropic.
   --bar=POS                    Persistent TUI progress bar: bottom (default), top, or off.
@@ -241,6 +255,19 @@ parse_args() {
         ;;
       --no-security-scan)
         UPDATE_ALL_SECURITY_SCAN=0
+        ;;
+      --safety-only)
+        UPDATE_ALL_SAFETY_ONLY=1
+        ;;
+      --safety-log)
+        UPDATE_ALL_SAFETY_LOG_FLAG=1
+        ;;
+      --safety-log=*)
+        UPDATE_ALL_SAFETY_LOG_FLAG=1
+        UPDATE_ALL_SAFETY_LOG_PATH="${1#--safety-log=}"
+        ;;
+      --json)
+        UPDATE_ALL_JSON_OUT=1
         ;;
       --non-interactive)
         UPDATE_ALL_NONINTERACTIVE=1
@@ -419,9 +446,17 @@ _ua_run_selftests() {
         run_safety_coach_remedy
         return 0
         ;;
+      ai)
+        scan_ai_attack_surfaces
+        scan_routine_security
+        run_safety_coach_remedy
+        return 0
+        ;;
       full)
         scan_osv_packages
         scan_public_ports
+        scan_ai_attack_surfaces
+        scan_routine_security
         run_safety_coach_remedy
         return 0
         ;;
@@ -450,6 +485,29 @@ main() {
 
   _ua_started_s="$(date +%s)"
   _ua_started_h="$(date '+%Y-%m-%d %H:%M:%S %Z')"
+
+  if [ "${UPDATE_ALL_SAFETY_ONLY:-0}" = 1 ]; then
+    discover_host
+    discover_environment
+    if [ "${UPDATE_ALL_JSON_OUT:-0}" = 1 ]; then
+      UPDATE_ALL_NONINTERACTIVE=1
+      inspect_brew_tap_trust >/dev/null 2>&1
+      show_brew_tap_trust_preflight >/dev/null 2>&1
+      scan_osv_packages >/dev/null 2>&1
+      scan_public_ports >/dev/null 2>&1
+      scan_ai_attack_surfaces >/dev/null 2>&1
+      scan_routine_security >/dev/null 2>&1
+      if [ "${UPDATE_ALL_SAFETY_LOG_FLAG:-0}" = 1 ]; then
+        export_safety_log "${UPDATE_ALL_SAFETY_LOG_PATH:-}" >/dev/null 2>&1
+      fi
+      print_safety_json_stdout
+      return 0
+    fi
+    intro
+    run_safety_coach_scan
+    run_safety_coach_remedy
+    return 0
+  fi
 
   intro
   tui_check_min_size

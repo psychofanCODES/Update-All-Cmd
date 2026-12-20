@@ -1,0 +1,203 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 670" width="1120" height="670" role="img" aria-label="Animated live terminal demo of update-all showing streaming updates, anchored bottom dock, changelog receipt, hardened Safety Coach, and AI safety log export">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0d1117"/>
+      <stop offset="100%" stop-color="#090c10"/>
+    </linearGradient>
+    <linearGradient id="barGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#fbbf24"/>
+    </linearGradient>
+    <linearGradient id="chromeGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1b2230"/>
+      <stop offset="100%" stop-color="#131924"/>
+    </linearGradient>
+    <clipPath id="termClip">
+      <rect x="20" y="54" width="1080" height="538" rx="0"/>
+    </clipPath>
+    <style>
+      .mono { font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 14px; }
+      .mono-sm { font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 13px; }
+      .mono-xs { font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 12px; }
+      .title { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 13px; font-weight: 600; fill: #94a3b8; }
+      .amber { fill: #f59e0b; font-weight: 700; }
+      .teal { fill: #14b8a6; }
+      .white { fill: #f8fafc; font-weight: 700; }
+      .text { fill: #cbd5e1; }
+      .dim { fill: #64748b; }
+      .cyan { fill: #67e8f9; font-weight: 700; }
+      .mint { fill: #4ade80; font-weight: 700; }
+      .ok { fill: #22c55e; font-weight: 700; }
+      .warn { fill: #fbbf24; font-weight: 700; }
+      .bad { fill: #f87171; font-weight: 700; }
+      .cmd { fill: #fde68a; }
+      .label { fill: #93c5fd; }
+      .frame { fill: #334155; }
+
+      /* 18s seamless 3-stage loop: Stage 1 (0-38%) Streaming Updates, Stage 2 (38-66%) Receipt, Stage 3 (66-100%) Safety Coach + AI Log */
+      .stage1 { animation: s1 18s infinite; }
+      .stage2 { animation: s2 18s infinite; opacity: 0; }
+      .stage3 { animation: s3 18s infinite; opacity: 0; }
+      .prog-fill { animation: prog 18s infinite; }
+      .pulse-dot { animation: pulse 1.2s infinite; }
+      .cursor { animation: blink 1s step-end infinite; }
+
+      @keyframes s1 {
+        0%, 35% { opacity: 1; }
+        38%, 97% { opacity: 0; }
+        100% { opacity: 1; }
+      }
+      @keyframes s2 {
+        0%, 36% { opacity: 0; }
+        39%, 64% { opacity: 1; }
+        67%, 100% { opacity: 0; }
+      }
+      @keyframes s3 {
+        0%, 65% { opacity: 0; }
+        68%, 97% { opacity: 1; }
+        100% { opacity: 0; }
+      }
+      @keyframes prog {
+        0% { width: 96px; }
+        18% { width: 224px; }
+        36% { width: 320px; }
+        42%, 100% { width: 360px; }
+      }
+      @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.35; }
+      }
+      @keyframes blink {
+        0%, 49% { opacity: 1; }
+        50%, 100% { opacity: 0; }
+      }
+    </style>
+  </defs>
+
+  <!-- Outer window frame -->
+  <rect x="8" y="8" width="1104" height="654" rx="14" fill="url(#bgGrad)" stroke="#263042" stroke-width="1.5"/>
+
+  <!-- Title bar -->
+  <path d="M 9 22 Q 9 9 22 9 L 1098 9 Q 1111 9 1111 22 L 1111 48 L 9 48 Z" fill="url(#chromeGrad)"/>
+  <line x1="9" y1="48" x2="1111" y2="48" stroke="#263042" stroke-width="1"/>
+  <circle cx="32" cy="28" r="6" fill="#ef4444"/>
+  <circle cx="52" cy="28" r="6" fill="#f59e0b"/>
+  <circle cx="72" cy="28" r="6" fill="#22c55e"/>
+  <text x="560" y="33" text-anchor="middle" class="title">update-all --all --safety-log  —  Linux Workstation Live Run &amp; Safety Coach</text>
+  <rect x="965" y="17" width="130" height="22" rx="11" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+  <circle cx="980" cy="28" r="3.5" fill="#22c55e" class="pulse-dot"/>
+  <text x="992" y="32" class="mono-xs text">LIVE DEMO</text>
+
+  <!-- Terminal Body -->
+  <g clip-path="url(#termClip)">
+
+    <!-- STAGE 1: Banner + Streaming Updates -->
+    <g class="stage1">
+      <text x="36" y="78" class="mono dim">$ <tspan class="cmd">update-all --all --safety-log</tspan><tspan class="amber cursor">▌</tspan></text>
+      <text x="36" y="100" class="mono-xs amber" xml:space="preserve"> ██╗   ██╗██████╗ ██████╗  █████╗ ████████╗███████╗      █████╗ ██╗     ██╗     </text>
+      <text x="36" y="114" class="mono-xs amber" xml:space="preserve"> ██║   ██║██╔══██╗██╔══██╗██╔══██╗╚══██╔══╝██╔════╝     ██╔══██╗██║     ██║     </text>
+      <text x="36" y="128" class="mono-xs amber" xml:space="preserve"> ██║   ██║██████╔╝██║  ██║███████║   ██║   █████╗       ███████║██║     ██║     </text>
+      <text x="36" y="142" class="mono-xs amber" xml:space="preserve"> ██║   ██║██╔═══╝ ██║  ██║██╔══██║   ██║   ██╔══╝       ██╔══██║██║     ██║     </text>
+      <text x="36" y="156" class="mono-xs amber" xml:space="preserve"> ╚██████╔╝██║     ██████╔╝██║  ██║   ██║   ███████╗     ██║  ██║███████╗███████╗</text>
+      <text x="36" y="170" class="mono-xs amber" xml:space="preserve">  ╚═════╝ ╚═╝     ╚═════╝ ╚═╝  ╚═╝   ╚═╝   ╚══════╝     ╚═╝  ╚═╝╚══════╝╚══════╝</text>
+      <text x="36" y="188" class="mono-xs teal" xml:space="preserve">       01110101  01110000  01100100  01100001  01110100  01100101  ·  01100001  01101100  01101100</text>
+
+      <text x="36" y="216" class="mono frame">╾──── <tspan class="amber">UNIVERSAL AUTO-DISCOVERY &amp; ZERO-STALL SWEEP</tspan> ────╼</text>
+
+      <!-- Card 1 -->
+      <text x="48" y="242" class="mono amber">▌ APT OS PACKAGES <tspan class="dim">(Ubuntu 24.04 · non-interactive · DPkg::Lock::Timeout=60)</tspan></text>
+      <text x="48" y="264" class="mono-sm frame">│ <tspan class="dim">Hit:1 https://archive.ubuntu.com/ubuntu noble-security InRelease</tspan></text>
+      <text x="48" y="284" class="mono-sm frame">│ <tspan class="text">Unpacking openssl (3.0.13-0ubuntu3.6) over (3.0.13-0ubuntu3.5) ...</tspan></text>
+      <text x="48" y="304" class="mono-sm frame">│ <tspan class="ok">✓ UPDATED</tspan> <tspan class="dim">3 security packages upgraded · zero prompts · 0 stalls</tspan></text>
+
+      <!-- Card 2 -->
+      <text x="48" y="338" class="mono amber">▌ HOMEBREW FORMULAE &amp; TAP TRUST</text>
+      <text x="48" y="360" class="mono-sm label" xml:space="preserve">  version before  <tspan class="cyan">ripgrep 14.1.0</tspan>   <tspan class="amber">→</tspan>   <tspan class="mint">14.1.1</tspan>   <tspan class="dim">(via brew)</tspan></text>
+      <text x="48" y="380" class="mono-sm frame">│ <tspan class="ok">✓</tspan> <tspan class="text">Tap trust preflight checked; active taps protected from blind untap</tspan></text>
+
+      <!-- Card 3 -->
+      <text x="48" y="414" class="mono amber">▌ PYTHON UV TOOLS &amp; CODING-AGENT CLIS</text>
+      <text x="48" y="436" class="mono-sm frame">│ <tspan class="text">Upgrading uv tools (ruff, nano-pdf) and first-party CLI updaters...</tspan></text>
+      <text x="48" y="456" class="mono-sm frame">│ <tspan class="ok">↗ UPDATED</tspan> <tspan class="text">codex-cli </tspan><tspan class="cyan">0.42.0</tspan> <tspan class="amber">→</tspan> <tspan class="mint">0.43.1</tspan>  <tspan class="dim">·  secret redaction active</tspan></text>
+
+      <!-- Card 4 -->
+      <text x="48" y="490" class="mono amber">▌ BOUNDED WORKSTATION CLEANUP &amp; SAFETY COACH SCAN</text>
+      <text x="48" y="512" class="mono-sm frame">│ <tspan class="ok">✓</tspan> <tspan class="text">Reclaimed </tspan><tspan class="mint">412 MB</tspan><tspan class="text"> from explicit caches (zero full-HOME crawl)</tspan></text>
+      <text x="48" y="532" class="mono-sm frame">│ <tspan class="ok">✓</tspan> <tspan class="text">OSV.dev MAL-* + CVSS 3.1 scan complete (5 global packages clean)</tspan></text>
+      <text x="48" y="552" class="mono-sm frame">│ <tspan class="ok">✓</tspan> <tspan class="text">Smart listener + local AI surface audit: </tspan><tspan class="mint">38 benign items filtered</tspan><tspan class="text">, </tspan><tspan class="warn">2 items to review</tspan></text>
+    </g>
+
+    <!-- STAGE 2: Upgraded RECEIPT -->
+    <g class="stage2">
+      <text x="36" y="84" class="mono white">── RECEIPT ──────────────────────────────────────────────────────────────────────────────────────────</text>
+      <text x="44" y="112" class="mono-sm label">started         <tspan class="text">2026-12-20 01:15:02 EST</tspan>     <tspan class="label">elapsed</tspan>  <tspan class="text">48s</tspan>     <tspan class="label">reclaimed</tspan>  <tspan class="mint">412 MB</tspan></text>
+      <text x="44" y="136" class="mono-sm label">receipt summary <tspan class="ok">↗ 5 updated</tspan>   <tspan class="ok">✓ 9 ok</tspan>   <tspan class="warn">= 6 unchanged</tspan>   <tspan class="dim">· 4 skipped</tspan>   <tspan class="text">✗ 0 failed</tspan>   <tspan class="warn">◆ 2 security</tspan></text>
+
+      <text x="44" y="172" class="mono white">WHAT CHANGED  <tspan class="dim">(old → new)</tspan></text>
+      <text x="44" y="196" class="mono-sm frame" xml:space="preserve">┌────────────────────────────────────┬──────────────────┬───┬──────────────────┬────────────┐</text>
+      <text x="44" y="218" class="mono-sm frame" xml:space="preserve">│ <tspan class="white">PROGRAM / PACKAGE                 </tspan> │ <tspan class="white">BEFORE          </tspan> │ <tspan class="amber">→</tspan> │ <tspan class="white">AFTER           </tspan> │ <tspan class="white">VIA       </tspan> │</text>
+      <text x="44" y="240" class="mono-sm frame" xml:space="preserve">├────────────────────────────────────┼──────────────────┼───┼──────────────────┼────────────┤</text>
+      <text x="44" y="264" class="mono-sm frame" xml:space="preserve">│ <tspan class="ok">↗</tspan> <tspan class="amber">openssl                         </tspan> │ <tspan class="cyan">3.0.13-ubuntu3.5</tspan> │ <tspan class="amber">→</tspan> │ <tspan class="mint">3.0.13-ubuntu3.6</tspan> │ <tspan class="label">apt       </tspan> │</text>
+      <text x="44" y="288" class="mono-sm frame" xml:space="preserve">│ <tspan class="ok">↗</tspan> <tspan class="cyan">codex-cli                       </tspan> │ <tspan class="cyan">0.42.0          </tspan> │ <tspan class="amber">→</tspan> │ <tspan class="mint">0.43.1          </tspan> │ <tspan class="label">codex     </tspan> │</text>
+      <text x="44" y="312" class="mono-sm frame" xml:space="preserve">│ <tspan class="ok">↗</tspan> <tspan class="amber">ripgrep                         </tspan> │ <tspan class="cyan">14.1.0          </tspan> │ <tspan class="amber">→</tspan> │ <tspan class="mint">14.1.1          </tspan> │ <tspan class="label">brew      </tspan> │</text>
+      <text x="44" y="336" class="mono-sm frame" xml:space="preserve">│ <tspan class="ok">↗</tspan> <tspan class="mint">npm                             </tspan> │ <tspan class="cyan">12.1.0          </tspan> │ <tspan class="amber">→</tspan> │ <tspan class="mint">12.2.3          </tspan> │ <tspan class="label">npm       </tspan> │</text>
+      <text x="44" y="360" class="mono-sm frame" xml:space="preserve">│ <tspan class="ok">↗</tspan> <tspan class="warn">ruff                            </tspan> │ <tspan class="cyan">0.11.4          </tspan> │ <tspan class="amber">→</tspan> │ <tspan class="mint">0.11.6          </tspan> │ <tspan class="label">uv        </tspan> │</text>
+      <text x="44" y="384" class="mono-sm frame" xml:space="preserve">└────────────────────────────────────┴──────────────────┴───┴──────────────────┴────────────┘</text>
+
+      <text x="44" y="420" class="mono white">NO ACTION NEEDED</text>
+      <text x="44" y="444" class="mono-sm ok">  ✓ OK        <tspan class="text">safety coach: OSV scan      </tspan><tspan class="dim">checked 5 global packages; zero MAL-* or high CVEs</tspan></text>
+      <text x="44" y="466" class="mono-sm ok">  ✓ OK        <tspan class="text">safety coach: open ports    </tspan><tspan class="dim">38 safe tailnet/SSH/mDNS/ephemeral sockets filtered</tspan></text>
+      <text x="44" y="488" class="mono-sm ok">  ✓ OK        <tspan class="text">safety coach: AI surfaces   </tspan><tspan class="dim">key perms, MCP configs, autonomy defaults checked</tspan></text>
+      <text x="44" y="510" class="mono-sm ok">  ✓ OK        <tspan class="text">workstation cache cleanup   </tspan><tspan class="dim">reclaimed 412 MB safely without touching projects</tspan></text>
+      <text x="44" y="546" class="mono ok">✓  update-all finished without failed steps  <tspan class="dim">→ entering Safety Coach walkthrough...</tspan></text>
+    </g>
+
+    <!-- STAGE 3: Hardened Safety Coach + AI Log Export -->
+    <g class="stage3">
+      <rect x="36" y="70" width="1044" height="72" rx="8" fill="#171e2b" stroke="#f59e0b" stroke-width="1.2"/>
+      <text x="54" y="96" class="mono bad">◆ SAFETY COACH — ISSUES FOUND (2)</text>
+      <text x="54" y="116" class="mono-xs teal">Guided review: nothing is deleted, blocked, or broken automatically — even with --all.</text>
+      <text x="54" y="133" class="mono-xs dim">Smart filter: 38 benign tailnet VPN / SSH / mDNS / ephemeral UDP items skipped (logged in AI brief).</text>
+
+      <!-- Finding 1 -->
+      <text x="40" y="172" class="mono-sm dim">[1/2] <tspan class="bad">HIGH · AI EXPOSED ENDPOINT</tspan>  <tspan class="white">local-agent (tcp/8644 on all interfaces 0.0.0.0)</tspan>  <tspan class="dim">(AI-EXPOSED-TCP-8644)</tspan></text>
+      <text x="58" y="194" class="mono-xs label">What this means: <tspan class="text">Your local AI agent is listening on all Wi-Fi/LAN interfaces instead of localhost or private VPN.</tspan></text>
+      <text x="58" y="214" class="mono-xs label">Recommended fix: <tspan class="text">Inspect the service and rebind to 127.0.0.1 or tailnet IP. Never blindly block while ufw is off.</tspan></text>
+      <text x="58" y="234" class="mono-xs label">Command:         <tspan class="cmd">$ systemctl --user status local-agent.service</tspan>   <tspan class="dim">(read-only inspect — zero lockout risk)</tspan></text>
+
+      <!-- Finding 2 -->
+      <text x="40" y="274" class="mono-sm dim">[2/2] <tspan class="warn">WARN · AI MCP SURFACE</tspan>  <tspan class="white">demo-plugin (~/.config/mcp.json)</tspan>  <tspan class="dim">(AI-MCP-UNPINNED)</tspan></text>
+      <text x="58" y="296" class="mono-xs label">What this means: <tspan class="text">Runs unpinned 'npx -y demo-mcp'. A future package update could silently change AI tool behavior.</tspan></text>
+      <text x="58" y="316" class="mono-xs label">Recommended fix: <tspan class="text">Pin an exact version (demo-mcp@1.4.2) or press [a] to allowlist if you intentionally track latest.</tspan></text>
+
+      <!-- Interactive Choice Bar -->
+      <rect x="40" y="340" width="1036" height="44" rx="6" fill="#111827" stroke="#334155" stroke-width="1"/>
+      <text x="56" y="367" class="mono-xs cmd">[1] <tspan class="text">Run recommended</tspan>  <tspan class="frame">·</tspan>  [2] <tspan class="text">Inspect</tspan>  <tspan class="frame">·</tspan>  [3] <tspan class="text">Skip</tspan>  <tspan class="frame">·</tspan>  [a] <tspan class="text">Allowlist</tspan>  <tspan class="frame">·</tspan>  <tspan class="mint">[l] Export AI safety log</tspan>  <tspan class="frame">·</tspan>  [q] <tspan class="text">Exit</tspan></text>
+
+      <text x="56" y="410" class="mono-sm warn">Choice [1/2/3/a/l/q]: <tspan class="mint">l</tspan></text>
+
+      <!-- AI Safety Log Handoff Box -->
+      <rect x="40" y="426" width="1036" height="122" rx="8" fill="#0f1b17" stroke="#22c55e" stroke-width="1.2"/>
+      <text x="58" y="452" class="mono-sm ok">✓ Full redacted AI safety log exported (mode 0600, prompt-injection guarded):</text>
+      <text x="72" y="476" class="mono-xs label">JSON:   <tspan class="text">~/.local/state/update-all/safety-logs/latest.json</tspan>   <tspan class="dim">(2 actionable + 38 filtered inventory)</tspan></text>
+      <text x="72" y="496" class="mono-xs label">Brief:  <tspan class="text">~/.local/state/update-all/safety-logs/latest.md</tspan>     <tspan class="dim">(plain-English handoff for humans &amp; AI)</tspan></text>
+      <text x="72" y="518" class="mono-xs label">MCP:    <tspan class="mint">update-all-mcp</tspan> <tspan class="text">→ call </tspan><tspan class="cmd">update_all_read_latest_safety_log</tspan><tspan class="text"> from Antigravity, Codex, Claude, or Hermes</tspan></text>
+      <text x="72" y="538" class="mono-xs dim">Guardrails: firmware permanently disabled over MCP · live apply requires dry_run=false + confirm_apply=true</text>
+    </g>
+  </g>
+
+  <!-- Anchored 2-row Bottom TUI Dock -->
+  <line x1="9" y1="594" x2="1111" y2="594" stroke="#f59e0b" stroke-width="1.2" opacity="0.7"/>
+  <rect x="9" y="595" width="1102" height="66" rx="0" fill="#111622"/>
+  <path d="M 9 648 Q 9 661 22 661 L 1098 661 Q 1111 661 1111 648 L 1111 640 L 9 640 Z" fill="#111622"/>
+
+  <!-- Dock Row 1 -->
+  <text x="28" y="618" class="mono-xs amber">━━</text>
+  <rect x="58" y="606" width="360" height="14" rx="4" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+  <rect x="58" y="606" width="320" height="14" rx="4" fill="url(#barGrad)" class="prog-fill"/>
+  <text x="434" y="618" class="mono-xs text"><tspan class="white">SAFETY &amp; MCP</tspan>  ·  Step 16/16  ·  <tspan class="ok">↗5</tspan> <tspan class="ok">✓9</tspan> <tspan class="warn">=6</tspan> <tspan class="dim">·4</tspan> <tspan class="text">✗0</tspan> <tspan class="warn">◆2</tspan>  ·  <tspan class="mint">412 MB saved</tspan>  <tspan class="amber">━━</tspan></text>
+
+  <!-- Dock Row 2 -->
+  <text x="28" y="644" class="mono-xs amber">✽ <tspan class="text">Zero-stall TUI · Smart VPN/SSH/mDNS filter · Local AI surface guardrails · Stdio MCP server</tspan></text>
+  <text x="955" y="644" class="mono-xs dim">00:48 · <tspan class="ok pulse-dot">●</tspan> <tspan class="mint">live</tspan></text>
+</svg>

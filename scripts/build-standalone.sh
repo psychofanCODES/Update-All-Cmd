@@ -42,6 +42,7 @@ line_num=0
         updaters.sh \
         cleanup.sh \
         safety_coach.sh \
+        safety_audit.sh \
         receipt.sh; do
         printf '# ===== MODULE: lib/%s =====\n' "$mod"
         sed '1{/^#!\/usr\/bin\/env bash$/d;}' "$repo_dir/lib/$mod"

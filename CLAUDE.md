@@ -14,7 +14,9 @@ Personal-workstation tool — **not** fleet/server automation.
 - `lib/discover.sh` — `/etc/os-release` host/distro discovery, safe `PATH` augmentation, bounded version probes, `COVERAGE PREFLIGHT`, and upfront optional choice collection.
 - `lib/updaters.sh` — universal Linux updaters (`apt`/`dpkg`, `rpm-ostree`, `dnf5`/`dnf`/`yum`, `pacman`, `zypper`, `apk`, `xbps`, `snap`, `flatpak`, `brew`, `mise`, `volta`, `fnm`, `corepack`, `bun`, `deno`, `npm`, `pnpm`, `yarn`, `claude`, `codex`, `uv`, `pipx`, `rustup`, `cargo`, `gh`, `code`/`codium`/`code-insiders`, `fwupdmgr`) with per-package delta capture.
 - `lib/cleanup.sh` — distro-aware system package cleanup + bounded workstation cache cleanup (explicit safe cache dirs, no full-`$HOME` crawl) with reclaimed disk space tracking.
-- `lib/safety_coach.sh` — cached Homebrew tap trust inspection, OSV.dev `MAL-*`/CVE package audit, read-only open-port & firewall posture check, and guided end-of-run remediation walkthrough.
+- `lib/safety_coach.sh` — cached & allowlist-aware Homebrew tap trust inspection, OSV.dev `MAL-*`/CVE package audit (CVSS v3.0/v3.1), zero-lockout open-port & VPN/firewall audit (filters Tailscale/VPN, SSH `:22`, mDNS, WS-Discovery, ephemeral UDP, inactive-firewall guard, Samba consolidation, AI endpoint elevation), and guided end-of-run remediation walkthrough with `[a]` allowlist and `[l]` AI safety log export.
+- `lib/safety_audit.sh` — local AI & autonomous-agent attack-surface audit (AI key permissions, MCP config hygiene, YOLO autonomy detection, Docker socket exposure, shell-profile secrets, usrmerge-safe `PATH` hijack check), routine security hygiene (reboot-required, `sshd_config`), and redacted `0600` JSON + Markdown AI safety log export (`--safety-only`, `--safety-log`, `--json`).
+- `mcp/update_all_mcp.py` & `bin/update-all-mcp` — zero-dependency Python 3 stdio MCP server exposing safe workstation update & Safety Coach tools with dual-gate apply confirmation (`dry_run=false` + `confirm_apply=true`), `fcntl.flock` concurrency lock, 60s apply cooldown, permanent firmware blocking, and `0600` JSONL audit logging.
 - `lib/receipt.sh` — `RECEIPT` summary + reclaimed space, Unicode `WHAT CHANGED` table (`BEFORE → AFTER`), `NEEDS YOUR ATTENTION`, `NO ACTION NEEDED`, `RUN DETAILS`, `CLEANUP NEXT STEPS`, and `AFTER-RUN CHECK-IN`.
 - `scripts/build-standalone.sh` — bundles `bin/update-all` + `lib/*.sh` into single-file `dist/update-all`.
 - `install.sh` — symlinks `bin/update-all` into `~/.local/bin/update-all`.
@@ -23,7 +25,7 @@ Personal-workstation tool — **not** fleet/server automation.
 
 ## Commands
 - Run: `./bin/update-all --dry-run` then `./bin/update-all` (or `./bin/update-all --all`).
-- Key flags: `--dry-run`, `-a`/`--all`, `--firmware`, `--no-anim`, `--no-color`, `--no-security-scan`, `--non-interactive`, `--watcher=hybrid|braille|anthropic`, `--bar=bottom|top|off`, `-h`/`--help`.
+- Key flags: `--dry-run`, `-a`/`--all`, `--firmware`, `--safety-only`, `--safety-log[=PATH]`, `--json`, `--no-anim`, `--no-color`, `--no-security-scan`, `--non-interactive`, `--watcher=hybrid|braille|anthropic`, `--bar=bottom|top|off`, `-h`/`--help`.
 - Build standalone bundle: `./scripts/build-standalone.sh` -> `dist/update-all`.
 - Install: `./install.sh` (then ensure `~/.local/bin` is on `PATH`).
 - Quality gate (mirror CI before committing):
