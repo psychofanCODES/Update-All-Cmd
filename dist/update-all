@@ -6129,7 +6129,7 @@ run_safety_coach_remedy() {
         printf '     Agent: ask your AI assistant to review %s\n\n' "$_ua_safety_log_md_path"
         ;;
       *)
-        printf '  %b%s Tip: run `update-all --safety-only --safety-log` anytime to generate an AI safety log.%b\n\n' \
+        printf '  %b%s Tip: run "update-all --safety-only --safety-log" anytime to generate an AI safety log.%b\n\n' \
           "${C_TIP:-}" "$G_SKIP" "${C_RESET:-}"
         ;;
     esac
@@ -6191,7 +6191,7 @@ _safety_mode_too_open() {
 
 _safety_check_ai_secret_perms() {
   local base_home="${UPDATE_ALL_AI_CONFIG_HOME:-$HOME}"
-  local rel path mode
+  local rel path mode disp_rel
   _ua_audit_sub_found=0
   local -a targets=(
     ".codex/auth.json"
@@ -6221,18 +6221,19 @@ _safety_check_ai_secret_perms() {
     mode="$(_safety_file_mode_octal "$path")"
     if _safety_mode_too_open "$mode"; then
       _ua_audit_sub_found=$((_ua_audit_sub_found + 1))
+      disp_rel='~'"/${rel}"
       add_security_finding \
         "AI KEY PERMISSIONS" \
         "HIGH" \
-        "~/${rel} (mode ${mode})" \
+        "${disp_rel} (mode ${mode})" \
         "AI-SECRET-PERMS" \
-        "Your credential or AI config file ~/${rel} has permissions ${mode}, meaning other user accounts or background services on this PC could read it — like leaving a spare house key taped to the front door." \
+        "Your credential or AI config file ${disp_rel} has permissions ${mode}, meaning other user accounts or background services on this PC could read it — like leaving a spare house key taped to the front door." \
         "Lock this file down so only your user account can read or write it." \
         "chmod 600 ${path}" \
         "ls -la ${path}" \
         "advisory" \
         "" \
-        "path=~/${rel}; mode=${mode}; expected=600"
+        "path=${disp_rel}; mode=${mode}; expected=600"
     fi
   done
 }
@@ -6448,7 +6449,7 @@ PY
 
 _safety_check_shell_secrets() {
   local base_home="${UPDATE_ALL_AI_CONFIG_HOME:-$HOME}"
-  local rc_name rc_path line_no
+  local rc_name rc_path line_no disp_rc
   local secret_re='(sk-[A-Za-z0-9_-]{20,}|ghp_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,}|xox[baprs]-[A-Za-z0-9-]{16,}|AKIA[0-9A-Z]{16})'
   _ua_audit_sub_found=0
 
@@ -6458,18 +6459,19 @@ _safety_check_shell_secrets() {
     line_no="$(grep -nE "$secret_re" "$rc_path" 2>/dev/null | head -n 1 | cut -d: -f1 || true)"
     if [ -n "$line_no" ]; then
       _ua_audit_sub_found=$((_ua_audit_sub_found + 1))
+      disp_rc='~'"/${rc_name}"
       add_security_finding \
         "AI SHELL SECRET" \
         "HIGH" \
-        "~/${rc_name} (line ${line_no})" \
+        "${disp_rc} (line ${line_no})" \
         "AI-SHELL-SECRETS" \
-        "A raw API key or token shape appears inside ~/${rc_name} around line ${line_no}. Every terminal app and local AI agent inherits your shell environment, so keys stored there can leak easily." \
-        "Move that key out of ~/${rc_name} into a dedicated secret manager or a 0600 file loaded only by the app that needs it, then rotate the key if it was ever shared." \
+        "A raw API key or token shape appears inside ${disp_rc} around line ${line_no}. Every terminal app and local AI agent inherits your shell environment, so keys stored there can leak easily." \
+        "Move that key out of ${disp_rc} into a dedicated secret manager or a 0600 file loaded only by the app that needs it, then rotate the key if it was ever shared." \
         "" \
         "" \
         "advisory" \
         "" \
-        "file=~/${rc_name}; line=${line_no}; value_redacted=true"
+        "file=${disp_rc}; line=${line_no}; value_redacted=true"
     fi
   done
 }
@@ -6855,7 +6857,7 @@ PY
 _safety_build_markdown_brief() {
   local out_file="$1" json_path="$2"
   local i total="${#_ua_sec_kind[@]}" sup_total="${#_ua_sec_suppressed_cat[@]}"
-  local ts
+  local ts bt='`'
   ts="$(date '+%Y-%m-%d %H:%M:%S %Z' 2>/dev/null || printf 'unknown')"
 
   {
@@ -6865,7 +6867,7 @@ _safety_build_markdown_brief() {
     printf -- '- **Firewall posture:** %s\n' "${_ua_fw_note:-unknown}"
     printf -- '- **Actionable findings:** %d\n' "$total"
     printf -- '- **Safe/benign items filtered:** %d\n' "$sup_total"
-    printf -- '- **Machine-readable JSON:** `%s`\n\n' "$json_path"
+    printf -- '- **Machine-readable JSON:** %s%s%s\n\n' "$bt" "$json_path" "$bt"
 
     printf '## Guardrails for AI Assistants Reading This Log\n\n'
     printf '1. Explain every finding in **plain, everyday English** before proposing changes.\n'
@@ -6878,19 +6880,19 @@ _safety_build_markdown_brief() {
       printf 'No actionable security issues were detected in this scan.\n\n'
     else
       for ((i = 0; i < total; i++)); do
-        printf '### %d. [%s · %s] %s (`%s`)\n\n' \
-          "$((i + 1))" "${_ua_sec_sev[$i]}" "${_ua_sec_kind[$i]}" "${_ua_sec_target[$i]}" "${_ua_sec_id[$i]}"
+        printf '### %d. [%s · %s] %s (%s%s%s)\n\n' \
+          "$((i + 1))" "${_ua_sec_sev[$i]}" "${_ua_sec_kind[$i]}" "${_ua_sec_target[$i]}" "$bt" "${_ua_sec_id[$i]}" "$bt"
         printf -- '- **What this means:** %s\n' "$(_safety_redact_text "${_ua_sec_summary[$i]}")"
         printf -- '- **Recommended next step:** %s\n' "$(_safety_redact_text "${_ua_sec_remedy_desc[$i]}")"
-        printf -- '- **Blast radius:** `%s`\n' "${_ua_sec_risk[$i]:-advisory}"
+        printf -- '- **Blast radius:** %s%s%s\n' "$bt" "${_ua_sec_risk[$i]:-advisory}" "$bt"
         if [ -n "${_ua_sec_remedy_cmd[$i]:-}" ]; then
-          printf -- '- **Command:** `%s`\n' "$(_safety_redact_text "${_ua_sec_remedy_cmd[$i]}")"
+          printf -- '- **Command:** %s%s%s\n' "$bt" "$(_safety_redact_text "${_ua_sec_remedy_cmd[$i]}")" "$bt"
         fi
         if [ -n "${_ua_sec_alt_cmd[$i]:-}" ]; then
-          printf -- '- **Alternate / inspect:** `%s`\n' "$(_safety_redact_text "${_ua_sec_alt_cmd[$i]}")"
+          printf -- '- **Alternate / inspect:** %s%s%s\n' "$bt" "$(_safety_redact_text "${_ua_sec_alt_cmd[$i]}")" "$bt"
         fi
         if [ -n "${_ua_sec_allow_key[$i]:-}" ] && [ "${_ua_sec_sev[$i]}" != "CRITICAL" ]; then
-          printf -- '- **Allowlist key (if intentional):** `%s`\n' "${_ua_sec_allow_key[$i]}"
+          printf -- '- **Allowlist key (if intentional):** %s%s%s\n' "$bt" "${_ua_sec_allow_key[$i]}" "$bt"
         fi
         printf '\n'
       done
@@ -6900,8 +6902,8 @@ _safety_build_markdown_brief() {
       printf '## Filtered Safe / Benign Items (%d)\n\n' "$sup_total"
       printf 'These items were intentionally suppressed from the alert list so Safety Coach does not break working networking, VPN, SSH, or discovery:\n\n'
       for ((i = 0; i < sup_total; i++)); do
-        printf -- '- `[%s]` **%s** — %s\n' \
-          "${_ua_sec_suppressed_cat[$i]}" \
+        printf -- '- %s[%s]%s **%s** — %s\n' \
+          "$bt" "${_ua_sec_suppressed_cat[$i]}" "$bt" \
           "$(_safety_redact_text "${_ua_sec_suppressed_item[$i]}")" \
           "$(_safety_redact_text "${_ua_sec_suppressed_reason[$i]}")"
       done

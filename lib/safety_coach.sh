@@ -1990,7 +1990,7 @@ run_safety_coach_remedy() {
         printf '     Agent: ask your AI assistant to review %s\n\n' "$_ua_safety_log_md_path"
         ;;
       *)
-        printf '  %b%s Tip: run `update-all --safety-only --safety-log` anytime to generate an AI safety log.%b\n\n' \
+        printf '  %b%s Tip: run "update-all --safety-only --safety-log" anytime to generate an AI safety log.%b\n\n' \
           "${C_TIP:-}" "$G_SKIP" "${C_RESET:-}"
         ;;
     esac
