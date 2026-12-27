@@ -1,9 +1,11 @@
 # CLAUDE.md — Update-All-Cmd
 
+Read [AGENTS.md](AGENTS.md) first for the current diagnostic workflow, consent rules and verification steps. Load [the bundled skill](skills/update-all/SKILL.md) on demand. Use `./install.sh --claude-skill` only when the user requests access across projects. The [engineering handoff](docs/UPDATE_ALL_HANDOFF.md) covers the terminal and package-manager contracts.
+
 Universal, local-first Bash workstation updater for Linux developer machines: one `update-all` command
 that auto-discovers distro and dev package managers, streams output without stalls or mid-run prompts,
 renders a persistent 2-row amber TUI dock with self-calibrating ETAs, tracks reclaimed disk space, prints
-a dramatic Unicode changelog receipt, and finishes with an interactive **Safety Coach** security audit.
+a version receipt, and offers a final menu for reviewing findings, changing settings or finishing.
 Personal-workstation tool — **not** fleet/server automation.
 
 ## Architecture
@@ -17,14 +19,14 @@ Personal-workstation tool — **not** fleet/server automation.
 - `lib/safety_coach.sh` — cached & allowlist-aware Homebrew tap trust inspection, OSV.dev `MAL-*`/CVE package audit (CVSS v3.0/v3.1), zero-lockout open-port & VPN/firewall audit (filters Tailscale/VPN, SSH `:22`, mDNS, WS-Discovery, ephemeral UDP, inactive-firewall guard, Samba consolidation, AI endpoint elevation), and guided end-of-run remediation walkthrough with `[a]` allowlist and `[l]` AI safety log export.
 - `lib/safety_audit.sh` — local AI & autonomous-agent attack-surface audit (AI key permissions, MCP config hygiene, YOLO autonomy detection, Docker socket exposure, shell-profile secrets, usrmerge-safe `PATH` hijack check), routine security hygiene (reboot-required, `sshd_config`), and redacted `0600` JSON + Markdown AI safety log export (`--safety-only`, `--safety-log`, `--json`).
 - `mcp/update_all_mcp.py` & `bin/update-all-mcp` — zero-dependency Python 3 stdio MCP server exposing safe workstation update & Safety Coach tools with dual-gate apply confirmation (`dry_run=false` + `confirm_apply=true`), `fcntl.flock` concurrency lock, 60s apply cooldown, permanent firmware blocking, and `0600` JSONL audit logging.
-- `lib/receipt.sh` — `RECEIPT` summary + reclaimed space, Unicode `WHAT CHANGED` table (`BEFORE → AFTER`), `NEEDS YOUR ATTENTION`, `NO ACTION NEEDED`, `RUN DETAILS`, `CLEANUP NEXT STEPS`, and `AFTER-RUN CHECK-IN`.
+- `lib/receipt.sh` — version receipt, failed-step details, private last-run report, final menu and agent settings.
 - `scripts/build-standalone.sh` — bundles `bin/update-all` + `lib/*.sh` into single-file `dist/update-all`.
-- `install.sh` — symlinks `bin/update-all` into `~/.local/bin/update-all`.
+- `install.sh` — links both CLI and MCP entrypoints into `~/.local/bin`. Source `scripts/update-all-shell.sh` in interactive Bash for confirmed tab closure.
 - `tests/test-output-format.sh` — automated output, redaction, stdin, watcher, Safety Coach, and receipt tests.
 - `docs/` — handoff notes + colored SVG previews (`terminal-preview.svg`, `receipt-and-safety-preview.svg`).
 
 ## Commands
-- Run: `./bin/update-all --dry-run` then `./bin/update-all` (or `./bin/update-all --all`).
+- Preview with `./bin/update-all --dry-run`. Run live maintenance only with user approval. `--all` includes cleanup and `--non-interactive` skips the final menu.
 - Key flags: `--dry-run`, `-a`/`--all`, `--firmware`, `--safety-only`, `--safety-log[=PATH]`, `--json`, `--no-anim`, `--no-color`, `--no-security-scan`, `--non-interactive`, `--watcher=hybrid|braille|anthropic`, `--bar=bottom|top|off`, `-h`/`--help`.
 - Build standalone bundle: `./scripts/build-standalone.sh` -> `dist/update-all`.
 - Install: `./install.sh` (then ensure `~/.local/bin` is on `PATH`).
@@ -32,6 +34,7 @@ Personal-workstation tool — **not** fleet/server automation.
   - `bash -n bin/update-all lib/*.sh install.sh scripts/build-standalone.sh`
   - `shellcheck bin/update-all lib/*.sh install.sh scripts/build-standalone.sh tests/test-output-format.sh`
   - `bash tests/test-output-format.sh`
+  - `python3 tests/test-mcp-server.py`
   - `./bin/update-all --dry-run --no-anim --no-color`
   - `cspell README.md bin/update-all install.sh scripts/build-standalone.sh lib/*.sh docs/UPDATE_ALL_HANDOFF.md cspell.json tests/test-output-format.sh CONTRIBUTING.md SECURITY.md CODE_OF_CONDUCT.md .github/*.md .github/*.yml .github/**/*.md .github/**/*.yml`
 

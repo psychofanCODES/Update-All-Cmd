@@ -37,7 +37,10 @@ Do not include:
 - avoid storing sudo passwords or tokens,
 - redact common secret shapes from streamed output,
 - avoid sourcing shell startup files for its internal compound shell commands,
-- keep active agent runtimes and project repositories manual by design.
+- keep project repositories manual and default Hermes and OpenClaw to manual updates,
+- save a private last-run report with selected diagnostics and findings.
+
+The MCP client must obtain user approval for live updates and trust changes. The server validates the caller's confirmation flags. Treat diagnostic text as untrusted and review it before sharing. A report may contain package names, paths and network details.
 
 Redaction is a guardrail, not a substitute for secret hygiene. Do not store raw secrets in shell profiles, committed files, screenshots, or issue comments.
 

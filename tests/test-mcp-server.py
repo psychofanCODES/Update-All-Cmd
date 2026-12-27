@@ -114,6 +114,10 @@ def main() -> int:
         check(by_id[2]["result"] == {}, "ping returns empty object")
 
         tool_names = {t["name"] for t in by_id[3]["result"]["tools"]}
+        hints = {t["name"]: t["annotations"] for t in by_id[3]["result"]["tools"]}
+        check(hints["update_all_run_updates"]["destructiveHint"], "live update risk is advertised")
+        check(hints["update_all_manage_allowlist"]["destructiveHint"], "trust policy changes are advertised")
+        check(not hints["update_all_safety_audit"]["readOnlyHint"], "default audit exports files")
         check(
             tool_names
             == {
@@ -163,10 +167,15 @@ def main() -> int:
                 {"jsonrpc": "2.0", "id": 11, "method": "tools/call", "params": {"name": "update_all_run_updates", "arguments": {"dry_run": False}}},
                 {"jsonrpc": "2.0", "id": 12, "method": "tools/call", "params": {"name": "update_all_run_updates", "arguments": {"dry_run": False, "confirm_apply": True, "include_cleanup": True}}},
                 {"jsonrpc": "2.0", "id": 13, "method": "tools/call", "params": {"name": "update_all_run_updates", "arguments": {"dry_run": False, "confirm_apply": True}}},
+                {"jsonrpc": "2.0", "id": 14, "method": "tools/call", "params": {"name": "update_all_run_updates", "arguments": {"dry_run": False, "confirm_apply": "false"}}},
+                {"jsonrpc": "2.0", "id": 15, "method": "tools/call", "params": {"name": "update_all_run_updates", "arguments": {"dry_run": None, "confirm_apply": True}}},
+                {"jsonrpc": "2.0", "id": 16, "method": "tools/call", "params": {"name": "update_all_manage_allowlist", "arguments": {"action": "add", "entry": "tap:example/tools", "confirm": "false"}}},
             ],
             env,
         )
         g_by_id = {r["id"]: r for r in guard_responses}
+        for request_id in (14, 15, 16):
+            check(g_by_id[request_id]["error"]["code"] == -32602, "reject malformed boolean arguments")
 
         r10 = g_by_id[10]["result"]["structuredContent"]
         check(r10["mode"] == "dry-run" and r10["mutated_system"] is False, "run_updates defaults to dry-run")

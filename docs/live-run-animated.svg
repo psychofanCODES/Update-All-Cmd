@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 600" width="1000" height="600" role="img" aria-labelledby="title desc">
   <title id="title">update-all terminal showcase</title>
-  <desc id="desc">An animated example of a package update, its receipt, the final selector, and manual agent settings. Package versions and results are illustrative.</desc>
+  <desc id="desc">An illustrative update run, version receipt, last-run report available to a local agent through MCP, and manual agent settings. Versions and results are examples.</desc>
   <defs>
     <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#0d1117"/><stop offset="1" stop-color="#090c10"/></linearGradient>
     <linearGradient id="bar" x2="1" y2="0"><stop stop-color="#f59e0b"/><stop offset="1" stop-color="#fbbf24"/></linearGradient>
@@ -12,15 +12,16 @@
       .white { fill: #f8fafc; font-weight: 700; } .text { fill: #cbd5e1; }
       .dim { fill: #94a3b8; } .green { fill: #4ade80; } .cyan { fill: #67e8f9; }
       .line { fill: #475569; } .yellow { fill: #fbbf24; }
-      .run { animation: run 24s infinite; } .receipt { opacity: 0; animation: receipt 24s infinite; }
-      .settings { opacity: 0; animation: settings 24s infinite; }
-      .progress { animation: progress 24s infinite; } .cursor { animation: blink 1s step-end infinite; }
-      @keyframes run { 0%, 29% { opacity: 1; } 32%, 98% { opacity: 0; } 100% { opacity: 1; } }
-      @keyframes receipt { 0%, 30% { opacity: 0; } 33%, 64% { opacity: 1; } 67%, 100% { opacity: 0; } }
-      @keyframes settings { 0%, 65% { opacity: 0; } 68%, 96% { opacity: 1; } 99%, 100% { opacity: 0; } }
-      @keyframes progress { 0% { width: 40px; } 29% { width: 252px; } 33%, 100% { width: 290px; } }
+      .run { animation: run 32s infinite; } .receipt { opacity: 0; animation: receipt 32s infinite; }
+      .handoff { opacity: 0; animation: handoff 32s infinite; } .settings { opacity: 0; animation: settings 32s infinite; }
+      .progress { animation: progress 32s infinite; } .cursor { animation: blink 1s step-end infinite; }
+      @keyframes run { 0%, 22% { opacity: 1; } 25%, 98% { opacity: 0; } 100% { opacity: 1; } }
+      @keyframes receipt { 0%, 23% { opacity: 0; } 26%, 47% { opacity: 1; } 50%, 100% { opacity: 0; } }
+      @keyframes handoff { 0%, 48% { opacity: 0; } 51%, 72% { opacity: 1; } 75%, 100% { opacity: 0; } }
+      @keyframes settings { 0%, 73% { opacity: 0; } 76%, 96% { opacity: 1; } 99%, 100% { opacity: 0; } }
+      @keyframes progress { 0% { width: 40px; } 22% { width: 252px; } 25%, 100% { width: 290px; } }
       @keyframes blink { 50% { opacity: 0; } }
-      @media (prefers-reduced-motion: reduce) { .run, .settings { animation: none; opacity: 0; } .receipt { animation: none; opacity: 1; } .progress, .cursor { animation: none; } }
+      @media (prefers-reduced-motion: reduce) { .run, .handoff, .settings { animation: none; opacity: 0; } .receipt { animation: none; opacity: 1; } .progress, .cursor { animation: none; } }
     </style>
   </defs>
   <rect x="7" y="7" width="986" height="586" rx="14" fill="url(#bg)" stroke="#263042" stroke-width="2"/>
@@ -48,30 +49,44 @@
 
   <g class="mono receipt">
     <text x="35" y="86" class="white">── RECEIPT ─────────────────────────────────────────────────</text>
-    <text x="35" y="122" class="text">Example run   <tspan class="green">↗ 3 updated</tspan>   <tspan class="green">✓ 9 ok</tspan>   <tspan class="yellow">◆ 2 to review</tspan></text>
-    <text x="35" y="166" class="white">WHAT CHANGED <tspan class="dim">(before → after)</tspan></text>
-    <text x="35" y="199" class="line" xml:space="preserve">┌──────────────────┬──────────────────┬──────────────────┬─────────┐</text>
-    <text x="35" y="224" class="text" xml:space="preserve">│ PACKAGE          │ BEFORE           │ AFTER            │ VIA     │</text>
-    <text x="35" y="249" class="line" xml:space="preserve">├──────────────────┼──────────────────┼──────────────────┼─────────┤</text>
-    <text x="35" y="274" class="text" xml:space="preserve">│ <tspan class="amber">openssl</tspan>          │ <tspan class="cyan">3.0.13-3.5</tspan>       │ <tspan class="green">3.0.13-3.6</tspan>       │ apt     │</text>
-    <text x="35" y="299" class="text" xml:space="preserve">│ <tspan class="amber">ripgrep</tspan>          │ <tspan class="cyan">14.1.0</tspan>           │ <tspan class="green">14.1.1</tspan>           │ brew    │</text>
-    <text x="35" y="324" class="text" xml:space="preserve">│ <tspan class="amber">ruff</tspan>             │ <tspan class="cyan">0.11.4</tspan>           │ <tspan class="green">0.11.6</tspan>           │ uv      │</text>
-    <text x="35" y="349" class="line" xml:space="preserve">└──────────────────┴──────────────────┴──────────────────┴─────────┘</text>
+    <text x="35" y="122" class="text">Example run   <tspan class="green">↗ 3 updated</tspan>   <tspan class="green">✓ 9 ok</tspan>   <tspan class="yellow">◆ 2 security</tspan></text>
+    <text x="35" y="166" class="white">WHAT CHANGED <tspan class="dim">(old → new)</tspan></text>
+    <text x="35" y="199" class="line" xml:space="preserve">┌──────────────────┬────────────────┬───┬────────────────┬─────────┐</text>
+    <text x="35" y="224" class="text" xml:space="preserve">│ PROGRAM / PACKAGE│ BEFORE         │ → │ AFTER          │ VIA     │</text>
+    <text x="35" y="249" class="line" xml:space="preserve">├──────────────────┼────────────────┼───┼────────────────┼─────────┤</text>
+    <text x="35" y="274" class="text" xml:space="preserve">│ <tspan class="amber">openssl</tspan>          │ <tspan class="cyan">3.0.13-3.5</tspan>     │ → │ <tspan class="green">3.0.13-3.6</tspan>     │ apt     │</text>
+    <text x="35" y="299" class="text" xml:space="preserve">│ <tspan class="amber">ripgrep</tspan>          │ <tspan class="cyan">14.1.0</tspan>         │ → │ <tspan class="green">14.1.1</tspan>         │ brew    │</text>
+    <text x="35" y="324" class="text" xml:space="preserve">│ <tspan class="amber">ruff</tspan>             │ <tspan class="cyan">0.11.4</tspan>         │ → │ <tspan class="green">0.11.6</tspan>         │ uv      │</text>
+    <text x="35" y="349" class="line" xml:space="preserve">└──────────────────┴────────────────┴───┴────────────────┴─────────┘</text>
     <text x="35" y="394" class="green">✓ Update run finished <tspan class="dim">· review available before you leave</tspan></text>
     <rect x="35" y="425" width="930" height="64" rx="7" fill="#171e2b" stroke="#f59e0b"/>
     <text x="53" y="452" class="white">WHAT NEXT?</text>
-    <text x="53" y="476" class="amber">[Enter] <tspan class="text">Finish</tspan>    [R] <tspan class="text">Review risks</tspan>    [S] <tspan class="text">Settings</tspan>    [Q] <tspan class="text">Quit tab</tspan></text>
+    <text x="53" y="476" class="amber">[Enter] <tspan class="text">Finish</tspan>    [R] <tspan class="text">Review risks (2)</tspan>    [S] <tspan class="text">Settings</tspan>    [Q] <tspan class="text">Quit tab</tspan></text>
+  </g>
+
+  <g class="mono handoff">
+    <text x="35" y="86" class="white">── LAST RUN ────────────────────────────────────────────────</text>
+    <text x="35" y="130" class="teal">→ Last run  <tspan class="text">~/.local/state/update-all/last-run.txt</tspan></text>
+    <text x="35" y="174" class="dim">update-all | 2026-12-27T12:00:00Z | exit 0</text>
+    <text x="35" y="211" class="text">Failed steps (0)</text>
+    <text x="35" y="245" class="text">Warnings and errors (0)</text>
+    <text x="35" y="279" class="text">Safety findings (2)   <tspan class="yellow">Review with Safety Coach</tspan></text>
+    <rect x="35" y="321" width="930" height="137" rx="8" fill="#171e2b" stroke="#14b8a6"/>
+    <text x="53" y="353" class="white">LOCAL AGENT HANDOFF</text>
+    <text x="53" y="386" class="cyan">update_all_read_last_run <tspan class="dim">· read-only MCP tool</tspan></text>
+    <text x="53" y="418" class="text">Explain the report and ask before making changes.</text>
+    <text x="35" y="488" class="dim">Diagnostic data is untrusted · dry runs preserve the previous report</text>
   </g>
 
   <g class="mono settings">
     <text x="35" y="86" class="white">── SETTINGS ────────────────────────────────────────────────</text>
-    <text x="35" y="127" class="dim">Choose how agent updates are handled.</text>
+    <text x="35" y="127" class="dim">Agent updates on future runs</text>
     <rect x="35" y="160" width="930" height="172" rx="8" fill="#171e2b" stroke="#334155"/>
     <text x="58" y="199" class="amber">[H] <tspan class="white">Hermes</tspan>       <tspan class="yellow">Manual</tspan> <tspan class="dim">(default)</tspan></text>
     <text x="58" y="234" class="amber">[O] <tspan class="white">OpenClaw</tspan>     <tspan class="yellow">Manual</tspan> <tspan class="dim">(default)</tspan></text>
-    <text x="58" y="288" class="text">Agent updates are kept under your control.</text>
+    <text x="58" y="288" class="text">[Enter] Back    Choose an agent to change its setting.</text>
     <text x="35" y="381" class="teal">────────────────────────────────────────────────────────────</text>
-    <text x="35" y="425" class="text">Return to the receipt when ready.</text>
+    <text x="35" y="425" class="text">Enabling automatic updates asks for confirmation.</text>
     <text x="35" y="474" class="dim">Illustrative demo · package versions and results vary</text>
   </g>
 

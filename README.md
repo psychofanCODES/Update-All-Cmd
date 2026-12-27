@@ -5,7 +5,7 @@
 **Update your Linux workstation in one command. See what changed and decide what needs attention.**
 
 [![CI](https://github.com/psychofanCODES/Update-All-Cmd/actions/workflows/ci.yml/badge.svg)](https://github.com/psychofanCODES/Update-All-Cmd/actions/workflows/ci.yml)
-![Bash CLI](https://img.shields.io/badge/Bash_3.2+-Zero_Stall_TUI-121011?logo=gnubash&logoColor=white)
+![Bash CLI](https://img.shields.io/badge/Bash_3.2+-Terminal_UI-121011?logo=gnubash&logoColor=white)
 ![Linux](https://img.shields.io/badge/Linux-Universal_Workstations-FCC624?logo=linux&logoColor=111111)
 ![Safety Coach](https://img.shields.io/badge/Safety_Coach-OSV_+_AI_Surfaces-d97706)
 ![MCP Server](https://img.shields.io/badge/MCP_Server-Zero--Dep_Stdio-0d9488)
@@ -15,7 +15,7 @@
 
 ![Animated example of package updates, a version receipt, the final menu and agent settings](docs/live-run-animated.svg)
 
-[Quick start](#quick-start) · [After the run](#after-the-run) · [Supported tools](#supported-update-surfaces) · [Architecture](#architecture-humans--ai-agents-one-guardrailed-core)
+[Quick start](#quick-start) · [After the run](#after-the-run) · [Agent guide](AGENTS.md) · [Supported tools](#supported-update-surfaces) · [Architecture](#architecture)
 
 </div>
 
@@ -25,12 +25,45 @@
 
 `update-all` discovers installed package managers and runs their native updaters. It covers OS libraries, desktop apps, developer tools, and extensions. The receipt shows before and after versions where available, along with failures and skipped steps.
 
+### Install with a local AI agent
+
+Give this prompt to an agent that can use your Linux terminal. You can start without an MCP connection.
+
+> Install [update-all](https://github.com/psychofanCODES/Update-All-Cmd) for my user account. Reuse my checkout if present, otherwise clone it into a permanent directory. Read AGENTS.md and the bundled skill. Check existing links before running install.sh. Verify both entrypoints with --help, run a dry preview and explain what was detected. Stop before live updates, cleanup or changes to my agent settings.
+
+Once installed, ask your agent to **explain the last run**. It can read the saved report directly or use [the MCP server](#mcp-server). The first report appears after a completed live sweep.
+
+### Use the skill on demand
+
+The default install leaves the [skill](skills/update-all/SKILL.md) in the checkout. Ask Codex, Claude Code or Antigravity to read it when you need help. [AGENTS.md](AGENTS.md) and [CLAUDE.md](CLAUDE.md) point to the same instructions.
+
+For access across projects, choose your client from the checkout. These options link the skill into your personal directory. The installer preserves an identical existing skill and stops if it finds a different one.
+
+| Client | Optional install | Invoke |
+| --- | --- | --- |
+| [Codex](https://developers.openai.com/codex/skills/) | `./install.sh --codex-skill` | Ask for `$update-all` if your client discovers `$CODEX_HOME/skills`. Otherwise point it to the bundled file. |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `./install.sh --claude-skill` | `/update-all` |
+| [Antigravity CLI](https://antigravity.google/docs/skills/) (`agy`) | `./install.sh --agy-skill` | `/update-all` after `/skills reload` or a new session |
+
+The defaults are `~/.codex/skills`, `~/.claude/skills` and `~/.gemini/config/skills`. Skill registration and [MCP setup](#mcp-server) are separate.
+
+### Install manually
+
+Use Git and Bash on Linux. Python 3 is required for MCP. Keep the checkout in place because the installer creates symlinks to it.
+
 ```bash
 git clone https://github.com/psychofanCODES/Update-All-Cmd.git
 cd Update-All-Cmd
 ./install.sh
+export PATH="$HOME/.local/bin:$PATH"
+update-all --help
+update-all-mcp --help
+update-all --dry-run --non-interactive --no-anim
+```
 
-update-all --dry-run                 # Preview update commands
+### Run it
+
+```bash
 update-all                           # Interactive sweep + live dock + Safety Coach
 update-all --all --non-interactive --safety-log  # Unattended run with a private report
 update-all --safety-only             # Fast read-only security & local AI surface audit
@@ -55,7 +88,7 @@ Each completed update sweep writes a private `last-run.txt` in `~/.local/state/u
 
 To enable confirmed tab closure in your current interactive Bash session, run `source scripts/update-all-shell.sh` from the checkout. Without this integration, Q returns to the shell and shows how to exit.
 
-## Architecture: Humans + AI Agents, One Guardrailed Core
+## Architecture
 
 ![update-all Architecture: Human CLI and AI Agent stdio MCP Server sharing the Hardened Safety Coach Core](docs/architecture-mcp.svg)
 
@@ -77,19 +110,19 @@ To enable confirmed tab closure in your current interactive Bash session, run `s
 ## Core Highlights
 
 - **Linux discovery:** Reads `/etc/os-release`, checks installed tools and reports unavailable managers as `SKIP`.
-- **Zero-stall, zero-mid-run-Enter execution:** Streams output live via `stdbuf -oL -eL` with closed stdin (`</dev/null`), non-interactive `apt`/`dpkg` flags (`DEBIAN_FRONTEND=noninteractive`, `NEEDRESTART_MODE=l`, `UCF_FORCE_CONFFOLD=1`, `DPkg::Lock::Timeout=60`), background `sudo` keepalive, and bounded timeouts (`timeout -k`) on every tier.
+- **Streaming updates:** Runs child commands with closed stdin, bounded timeouts and non-interactive package-manager options. The terminal displays progress and restores the prompt after the sweep.
 - **Anchored 2-row TUI dock & kinetic watcher:** Pins a live progress dock (`--bar=bottom|top|off`) with self-calibrating EWMA ETAs (`~/.cache/update-all/timings.tsv`), `SIGWINCH` dynamic resize handling, compact terminal fallback, live counters (`↗ ✓ = · ✗`), and monochrome pulsing watcher (`--watcher=hybrid|braille|anthropic`).
 - **Readable receipts:** A color-coded `WHAT CHANGED` table shows package names, before and after versions, and the manager responsible. ASCII terminals get aligned plain-text borders and arrows.
 - **Safe, bounded cleanup:** Distro-aware package cleanup plus explicit bounded workstation cache cleanup (zero full-`$HOME` crawl — never touches project repos, databases, archives, active virtualenvs, or LLM weights).
 - **Safety Coach:** Filters common local discovery traffic and known VPN patterns, explains findings in plain language, and asks before applying remedies.
 - **Local AI & Autonomous Agent Attack-Surface Audit:** Detects well-known local AI exposure vectors (`0.0.0.0` LLM/agent endpoints, unpinned `npx -y`/`uvx` MCP rug-pull vectors, plaintext HTTP MCPs, `curl|sh` MCP commands, global zero-prompt "YOLO" configs, Docker socket root escalation, weak key-file permissions, shell-profile secrets, and usrmerge-safe `PATH` hijacks).
-- **One-key AI Safety Log export (`[l]` or `--safety-log`):** Saves a redacted, `chmod 0600` JSON + Markdown handoff packet (`~/.local/state/update-all/safety-logs/latest.json` and `latest.md`) complete with anti-prompt-injection guardrails for any AI assistant.
+- **Safety log export:** Press `l` during review or pass `--safety-log` to save private JSON and Markdown reports. Agents should treat advisory text as untrusted data.
 - **Zero-dependency Stdio MCP Server (`update-all-mcp`):** Pure Python 3 standard-library JSON-RPC 2.0 MCP server with dual-gate apply confirmation, `fcntl.flock` concurrency lock, cooldown loop protection, permanent firmware blocking over MCP, and a `0600` JSONL audit trail.
 - **Portable standalone build:** Clean modular `lib/*.sh` tree plus `./scripts/build-standalone.sh` to generate a single-file `dist/update-all` (`0755`).
 
 ---
 
-## Hardened Safety Coach (Zero-Lockout Edge-Case Recognition)
+## Safety Coach
 
 Safety Coach runs at the end of `update-all` (or standalone via `update-all --safety-only`; disable with `--no-security-scan`). It **never** auto-deletes packages or alters firewall rules — even under `--all`.
 
@@ -128,20 +161,22 @@ Press `[l]` during the Safety Coach walkthrough (or pass `--safety-log` / `--saf
 
 ---
 
-## MCP Server (`update-all-mcp`) — Safe AI Agent Integration
+## MCP Server
 
-`update-all` ships a **zero-dependency Python 3 stdio MCP server** (`bin/update-all-mcp` → `mcp/update_all_mcp.py`, installed automatically by `./install.sh`). It opens **zero network ports** and enforces strict guardrails in code so even a small or overeager local model cannot harm your machine.
+`update-all-mcp` runs over standard input and output with Python 3 and no third-party dependencies. It opens no listening port. Local agents can inspect a previous run, preview updates, or request an audit. Live updates and trust changes require explicit approval from the user.
+
+The client must obtain that approval. The server checks the caller's JSON flags and rejects malformed values. It cannot independently verify who approved the request. See the [agent guide](AGENTS.md) for a diagnostic workflow.
 
 ### MCP Tools & Resources
 
 | Tool | Mode | Safety Guardrails |
 | --- | --- | --- |
 | `update_all_status` | Read-only | Discovered package managers, allowlist count, latest safety log summary, and active safety boundaries. |
-| `update_all_plan_updates` | Read-only | Dry-run preview (`--dry-run`, optional `live_probes: true`). Zero system changes. |
-| `update_all_safety_audit` | Read-only | Runs `--safety-only --json --safety-log`, returning structured findings + exported `latest.json` / `latest.md` paths. |
+| `update_all_plan_updates` | Preview | Lists update commands without applying them. Optional `live_probes: true` queries package managers. |
+| `update_all_safety_audit` | Audit and export | Returns structured findings. Writes `latest.json` and `latest.md` by default. Set `export_log: false` to skip the export. |
 | `update_all_read_latest_safety_log` | Read-only | Reads the latest exported `json` or `markdown` safety handoff log. |
 | `update_all_read_last_run` | Read-only | Reads the last completed update report, including failures and safety findings. |
-| `update_all_run_updates` | Guarded | **Defaults to `dry_run: true`.** Applying live updates requires **both** `dry_run: false` **and** `confirm_apply: true`. Permanently blocks `--firmware`, enforces `fcntl.flock` concurrency locking + 60s apply cooldown, runs `--non-interactive`, redacts all output, and logs every call to `mcp-audit.jsonl` (`0600`). |
+| `update_all_run_updates` | Guarded | Defaults to `dry_run: true`. Live updates require both `dry_run: false` and `confirm_apply: true`. Runs non-interactively without firmware, uses a lock and a default 60-second cooldown, and records the outcome in `mcp-audit.jsonl`. |
 | `update_all_manage_allowlist` | Guarded | Lists, adds, or removes strict `tap:`, `port:`, or `mcp:` allowlist entries (`confirm: true` required). Hard-refuses `MAL-*`, `CRITICAL`, wildcards, and shell tokens. |
 
 Resources: `update-all://safety-log/latest.json`, `update-all://safety-log/latest.md`, `update-all://allowlist`.
@@ -180,18 +215,15 @@ mcp_servers:
 
 ---
 
-## Install & Usage
+## Standalone CLI and options
 
 ```bash
-# Install both `update-all` and `update-all-mcp` into ~/.local/bin
-./install.sh
-
-# Or build a single portable standalone script (dist/update-all)
+# From the checkout, build a single portable CLI script
 ./scripts/build-standalone.sh
 ./dist/update-all --dry-run
 ```
 
-If `~/.local/bin` is not on your `PATH`, add `export PATH="$HOME/.local/bin:$PATH"` to your shell profile.
+The standalone script includes the CLI. The MCP server uses the full checkout. To keep the installed commands on your `PATH`, add `export PATH="$HOME/.local/bin:$PATH"` to your shell profile.
 
 | Option | What it does |
 | --- | --- |
@@ -262,14 +294,14 @@ Missing tools report `SKIP`, never fatal.
 Run the complete local quality gate (mirrors GitHub Actions CI):
 
 ```bash
-bash -n bin/update-all bin/update-all-mcp lib/*.sh install.sh scripts/build-standalone.sh
-shellcheck bin/update-all bin/update-all-mcp lib/*.sh install.sh scripts/build-standalone.sh tests/test-output-format.sh
+for file in bin/update-all bin/update-all-mcp lib/*.sh install.sh scripts/*.sh tests/*.sh; do bash -n "$file" || exit 1; done
+shellcheck bin/update-all bin/update-all-mcp lib/*.sh install.sh scripts/*.sh tests/test-output-format.sh
 bash tests/test-output-format.sh
 python3 tests/test-mcp-server.py
 ./scripts/build-standalone.sh
 ./bin/update-all --dry-run --no-anim --no-color
 ./bin/update-all --safety-only --non-interactive --no-anim --no-color
-cspell README.md bin/update-all bin/update-all-mcp install.sh scripts/build-standalone.sh lib/*.sh mcp/update_all_mcp.py docs/UPDATE_ALL_HANDOFF.md cspell.json tests/test-output-format.sh tests/test-mcp-server.py CONTRIBUTING.md SECURITY.md CODE_OF_CONDUCT.md .github/*.md .github/*.yml .github/**/*.md .github/**/*.yml
+cspell README.md AGENTS.md CLAUDE.md skills/update-all/SKILL.md bin/update-all bin/update-all-mcp install.sh scripts/*.sh lib/*.sh mcp/update_all_mcp.py docs/UPDATE_ALL_HANDOFF.md cspell.json tests/test-output-format.sh tests/test-mcp-server.py CONTRIBUTING.md SECURITY.md CODE_OF_CONDUCT.md .github/*.md .github/*.yml .github/**/*.md .github/**/*.yml
 git diff --check
 ```
 
@@ -295,7 +327,10 @@ git diff --check
 ├── mcp/
 │   └── update_all_mcp.py              # Zero-dependency Python 3 hardened stdio MCP server
 ├── scripts/
-│   └── build-standalone.sh            # Bundles bin/ + lib/ -> dist/update-all
+│   ├── build-standalone.sh            # Bundles bin/ + lib/ -> dist/update-all
+│   └── update-all-shell.sh            # Optional Bash integration for confirmed tab closure
+├── skills/
+│   └── update-all/SKILL.md            # Agent instructions for diagnosis and maintenance
 ├── dist/
 │   └── update-all                     # Generated standalone single-file build (0755)
 ├── docs/
@@ -308,6 +343,7 @@ git diff --check
 │   ├── test-output-format.sh          # Bash TDD, PTY, redaction, watcher & Safety Coach suite
 │   └── test-mcp-server.py             # Automated JSON-RPC 2.0 MCP server & guardrail test suite
 ├── install.sh                         # Symlinks update-all & update-all-mcp into ~/.local/bin
+├── AGENTS.md                          # Local agent workflow and maintenance rules
 ├── cspell.json
 ├── LICENSE
 └── README.md

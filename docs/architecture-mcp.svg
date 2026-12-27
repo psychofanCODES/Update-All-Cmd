@@ -57,10 +57,10 @@
   <text x="797" y="196" class="muted">Antigravity · Codex · Claude · Hermes</text>
   <line x1="797" y1="212" x2="1069" y2="212" stroke="#334155" stroke-width="1"/>
   <text x="797" y="234" class="body">• Strictly stdio (opens 0 network ports)</text>
-  <text x="797" y="255" class="body">• Dual-gate apply: dry_run=false + confirm</text>
-  <text x="797" y="276" class="body">• Firmware &amp; auto-delete permanently blocked</text>
+  <text x="797" y="255" class="body">• dry_run=false + confirm_apply=true</text>
+  <text x="797" y="276" class="body">• No firmware or automatic remedies</text>
   <text x="797" y="297" class="body">• flock lock + 60s cooldown + 0600 audit log</text>
-  <text x="797" y="317" class="body">• Prompt-injection tags on external CVEs</text>
+  <text x="797" y="317" class="body">• Read last-run diagnostics through MCP</text>
 
   <!-- Center Column: Hardened Safety Coach Core -->
   <rect x="380" y="94" width="360" height="232" rx="12" fill="#171f30" stroke="#6366f1" stroke-width="1.6"/>
@@ -109,6 +109,6 @@
   <text x="769" y="422" class="mono">safety-allowlist.conf (0600)</text>
   <text x="769" y="446" class="body">• Trust intentional taps, LAN shares, or MCPs</text>
   <text x="769" y="466" class="body">• MAL-* &amp; CRITICAL can NEVER be allowlisted</text>
-  <text x="769" y="486" class="body">• Every MCP call logged to mcp-audit.jsonl</text>
+  <text x="769" y="486" class="body">• MCP actions use a local audit log</text>
   <text x="769" y="508" class="muted">~/.config/update-all/safety-allowlist.conf</text>
 </svg>

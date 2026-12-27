@@ -520,7 +520,7 @@ TOOLS_SCHEMA: list[dict[str, Any]] = [
     },
     {
         "name": "update_all_plan_updates",
-        "description": "Read-only dry-run preview of all workstation updates update-all would run. Makes zero changes to the machine.",
+        "description": "Preview update commands without applying package changes. Optional live probes query package managers.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -536,7 +536,7 @@ TOOLS_SCHEMA: list[dict[str, Any]] = [
     },
     {
         "name": "update_all_safety_audit",
-        "description": "Run Safety Coach read-only routine security & local AI attack-surface checks (OSV malicious packages, smart port/VPN/firewall audit, AI key permissions, MCP config hygiene, autonomy guardrails, SSH/reboot hygiene) and return structured JSON findings.",
+        "description": "Run Safety Coach checks and return structured findings. Exports local JSON and Markdown reports by default. Does not apply remedies.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -548,7 +548,7 @@ TOOLS_SCHEMA: list[dict[str, Any]] = [
             },
             "additionalProperties": False,
         },
-        "annotations": {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True},
+        "annotations": {"readOnlyHint": False, "destructiveHint": False, "idempotentHint": False},
     },
     {
         "name": "update_all_read_last_run",
@@ -606,7 +606,7 @@ TOOLS_SCHEMA: list[dict[str, Any]] = [
             },
             "additionalProperties": False,
         },
-        "annotations": {"readOnlyHint": False, "destructiveHint": False, "idempotentHint": False},
+        "annotations": {"readOnlyHint": False, "destructiveHint": True, "idempotentHint": False},
     },
     {
         "name": "update_all_manage_allowlist",
@@ -624,7 +624,7 @@ TOOLS_SCHEMA: list[dict[str, Any]] = [
             },
             "additionalProperties": False,
         },
-        "annotations": {"readOnlyHint": False, "destructiveHint": False, "idempotentHint": True},
+        "annotations": {"readOnlyHint": False, "destructiveHint": True, "idempotentHint": True},
     },
 ]
 
@@ -722,6 +722,13 @@ def handle_request(msg: dict[str, Any]) -> dict[str, Any] | None:
             handler = TOOL_HANDLERS.get(name)
             if handler is None:
                 return err(-32601, f"Unknown tool: {name}")
+            schema = next(tool["inputSchema"] for tool in TOOLS_SCHEMA if tool["name"] == name)
+            for key, value in tool_args.items():
+                field = schema["properties"].get(key)
+                if field is None:
+                    return err(-32602, f"Unexpected argument: {key}")
+                if field["type"] == "boolean" and not isinstance(value, bool):
+                    return err(-32602, f"{key} must be a JSON boolean.")
             payload = handler(tool_args)
             is_err = bool(payload.get("error"))
             return ok(
