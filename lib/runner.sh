@@ -294,6 +294,15 @@ _ua_emit_watched_line() {
   [ "$had_cr" -eq 1 ] && [ -z "$line" ] && return 0
 
   _ua_redact_into line "$line"
+  if [ "$quiet" = 0 ] && [ "${_ua_collect_diagnostics:-0}" = 1 ]; then
+    case "$line" in
+      *error:*|*Error:*|*ERROR*|*failed*|*Failed*|*warning:*|*Warning:*|*"invalid python interpreter"*|*"not installed"*|*"cause:"*|*"permission denied"*|*"timed out"*)
+        if [ "${#_ua_diagnostics[@]}" -lt 100 ]; then
+          _ua_diagnostics+=("${_ua_current_step:-update-all} | ${line:0:400}")
+        fi
+        ;;
+    esac
+  fi
   [ -n "$cap_file" ] && printf '%s\n' "$line" >> "$cap_file"
   if [ "$quiet" -eq 0 ]; then
     if [ "${_ua_tui_active:-0}" -eq 0 ] && [ "${_ua_tui_inline_visible:-0}" -eq 1 ] \

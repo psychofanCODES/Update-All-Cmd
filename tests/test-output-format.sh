@@ -197,7 +197,7 @@ ubuntu_sentinel="$tmpdir/update-node-ran.sentinel"
 mkdir -p -- "$ubuntu_bin"
 
 for _cmd in \
-  dpkg apt-get apt snap flatpak fwupdmgr node npm corepack pnpm yarn bun \
+  dpkg apt-get apt snap flatpak fwupdmgr node npm corepack pnpm pnpx yarn bun \
   claude codex brew uv pipx rustup cargo gh code codium sudo update-node journalctl; do
   make_mock "$ubuntu_bin" "$_cmd" <<'EOF'
 #!/usr/bin/env bash
@@ -217,7 +217,7 @@ case "$(basename "$0")" in
     esac
     ;;
   corepack) echo "0.29.4" ;;
-  pnpm) echo "9.12.0" ;;
+  pnpm|pnpx) echo "9.12.0" ;;
   yarn)
     if [ "${COREPACK_ENABLE_DOWNLOAD_PROMPT:-}" != "0" ]; then
       printf 'missing COREPACK_ENABLE_DOWNLOAD_PROMPT=0\n' >&2
@@ -684,6 +684,110 @@ assert_contains "$all_prompt_clean" "apt cleanup choice: yes" "interactive 'a' m
 assert_contains "$all_prompt_clean" "workstation cleanup choice: yes" "interactive 'a' mode should save yes for workstation cleanup"
 
 # Classifier selftests (preserved)
+# shellcheck disable=SC2016 # The child shell expands the fixture arguments.
+if XDG_STATE_HOME="$tmpdir/report-state" bash --noprofile --norc -c '
+  source "$1/lib/runner.sh"
+  source "$1/lib/colors_and_glyphs.sh"
+  source "$1/lib/safety_audit.sh"
+  source "$1/lib/receipt.sh"
+  source "$1/lib/updaters.sh"
+  color_init
+  _ua_collect_diagnostics=1
+  _ua_diagnostics=()
+  _ua_sec_kind=("port")
+  _ua_sec_sev=("HIGH")
+  _ua_sec_target=("example")
+  _ua_sec_id=("EXAMPLE")
+  _ua_sec_summary=("review this finding")
+  _ua_step_begin pipx
+  _ua_emit_watched_line "error: invalid python interpreter" "" 0 >/dev/null
+  _ua_emit_watched_line "warning: password=private-value" "" 0 >/dev/null
+  track "pipx upgrade-all" 1 >/dev/null
+  save_run_report || exit 1
+  UPDATE_ALL_DRY_RUN=1 save_run_report || exit 1
+  grep -Fq "pipx upgrade-all | exit 1" "$_ua_last_run_path" &&
+    grep -Fq "invalid python interpreter" "$_ua_last_run_path" &&
+    grep -Fq "review this finding" "$_ua_last_run_path" &&
+    ! grep -Fq "private-value" "$_ua_last_run_path" &&
+    [ "$(stat -c %a "$_ua_last_run_path" 2>/dev/null || stat -f %Lp "$_ua_last_run_path")" = 600 ]
+' _ "$ROOT_DIR"; then pass
+else fail "last-run report must retain failures and findings, redact secrets and survive dry runs"; fi
+
+# shellcheck disable=SC2016 # The child shell expands the fixture arguments.
+if XDG_CONFIG_HOME="$tmpdir/menu-config" bash --noprofile --norc -c '
+  source "$1/lib/colors_and_glyphs.sh"
+  source "$1/lib/receipt.sh"
+  source "$1/lib/updaters.sh"
+  color_init
+  load_agent_settings
+  [ "$_ua_hermes_auto:$_ua_openclaw_auto" = 0:0 ] || exit 1
+  agent_settings_menu <<< $'"'"'h\nn\no\ny\n'"'"' >/dev/null
+  load_agent_settings
+  [ "$_ua_hermes_auto:$_ua_openclaw_auto" = 0:1 ] || exit 1
+  [ "$(stat -c %a "$_ua_settings_path" 2>/dev/null || stat -f %Lp "$_ua_settings_path")" = 600 ] || exit 1
+  agent_settings_menu <<< $'"'"'h\ny\no\n'"'"' >/dev/null
+  load_agent_settings
+  [ "$_ua_hermes_auto:$_ua_openclaw_auto" = 1:0 ] || exit 1
+  hermes() { :; }
+  openclaw() { :; }
+  version_of() { echo 1.0; }
+  run_cmd() { echo "$*" >> "$XDG_CONFIG_HOME/calls"; }
+  update_agent hermes Hermes "$_ua_hermes_auto" >/dev/null
+  update_agent openclaw OpenClaw "$_ua_openclaw_auto" >/dev/null
+  [ "$(cat "$XDG_CONFIG_HOME/calls")" = "hermes update --yes" ]
+' _ "$ROOT_DIR"; then pass
+else fail "agent settings must persist independently and require confirmation to enable"; fi
+
+# shellcheck disable=SC2016 # The child shell expands the fixture arguments.
+if bash --noprofile --norc -c '
+  source "$1/lib/updaters.sh"
+  select_upgrade_targets "$(printf "%s\n" "hermes-agent 1" "@scope/openclaw 2" "ruff 3" "black 4")" &&
+    [ "${upgrade_targets[*]}" = "ruff black" ] &&
+    ! select_upgrade_targets "openclaw 1" &&
+    select_upgrade_targets "ruff 3" && [ "${#upgrade_targets[@]}" -eq 0 ]
+' _ "$ROOT_DIR"; then pass
+else fail "protected agents must be excluded without blocking unrelated updates"; fi
+
+# shellcheck disable=SC2016 # The child shell expands the fixture arguments.
+package_output="$(bash --noprofile --norc -c '
+  source "$1/lib/colors_and_glyphs.sh"
+  source "$1/lib/updaters.sh"
+  source "$1/lib/receipt.sh"
+  UPDATE_ALL_ASCII=1 UPDATE_ALL_COLOR=0 color_init
+  _ua_step_begin brew-upgrade
+  extract_brew_deltas "$(printf "%s\n" "==> Upgrading pipx" "  1.21.0 -> 1.22.0" "==> Upgraded 2 outdated packages" "pipx 1.21.0 -> 1.22.0" "curl 8.1 -> 8.2" "==> 1 Pinned Formula" "wget 1.0 -> 2.0")"
+  track "brew upgrade" 0 "Homebrew 7" "Homebrew 7"
+  _ua_step_end brew-upgrade
+  _ua_step_begin pipx
+  extract_pipx_deltas "upgraded package black from 24.1 to 25.2 (location: /mock/black)"
+  track "pipx upgrade-all" 0 "1.22.0" "1.22.0"
+  _ua_step_end pipx
+  _ua_step_begin uv-tools
+  extract_uv_deltas "$(printf "%s\n" "- foo==1" "- bar==2" "+ foo==3" "+ bar==4")"
+  track "uv tool upgrade" 0
+  _ua_step_end uv-tools
+  _ua_step_begin npm-globals
+  extract_npm_deltas "changed 1 package" "@scope/tool 1.0" "@scope/tool 2.0"
+  track "npm globals" 0
+  _ua_step_end npm-globals
+  print_changed_story ""
+  track "brew upgrade" 124
+  track "npm globals" 1 "" "" "registry unavailable"
+  track "uv tool upgrade" 1 "" "" "$(python_tool_failure_note uv "error: Failed to upgrade skillspector")"
+  track "pipx upgrade-all" 1 "" "" "$(python_tool_failure_note pipx "$(printf "%s\n" "Not upgrading garak. It has an invalid python interpreter /mock/python." "Not upgrading semgrep. It has an invalid python interpreter /mock/python.")")"
+  after_run_check_in ""
+' _ "$ROOT_DIR")"
+assert_contains "$package_output" "pipx            before 1.21.0" "Homebrew split-line upgrade must show old version"
+assert_contains "$package_output" "black           before 24.1" "pipx must display package version"
+assert_contains "$package_output" "bar             before 2" "uv must pair interleaved changes"
+assert_contains "$package_output" "@scope/tool     before 1.0" "npm must compare installed global versions"
+assert_contains "$package_output" "6 upgraded item(s)" "count each changed package once"
+assert_not_contains "$package_output" "wget" "pinned packages must not count as upgraded"
+assert_contains "$package_output" "timed out (exit 124)" "failed steps must explain timeouts"
+assert_contains "$package_output" "registry unavailable; exit 1" "failed steps must retain the reason and exit code"
+assert_contains "$package_output" "skillspector could not be upgraded" "uv failures must name the affected tool"
+assert_contains "$package_output" "garak, semgrep need a working Python interpreter" "pipx failures must identify broken environments"
+
 if printf 'Update State:       Failed\nUpdate Error:       failed to write data to efivarsfs\n' \
   | UPDATE_ALL_CLASSIFY_SELFTEST=fwupd-manual "$UPDATE_ALL" --no-anim --no-color; then pass
 else fail "expected fwupd efivars failure to classify as manual firmware attention"; fi
@@ -1313,6 +1417,15 @@ assert_contains "$output" "brew untap example/tap" "expected exact untap command
 assert_contains "$output" "env -u BASH_ENV -u ENV bash --noprofile --norc -c" "expected compound shell calls to avoid startup files"
 
 # Card version ordering & blank-line section spacing contracts
+if awk '
+  /▌ PNPM \/ PNPX PACKAGE MANAGER/ { in_pnpm=1 }
+  in_pnpm && /version before/ && /9\.12\.0/ { before=NR }
+  in_pnpm && /result/ { result=NR }
+  in_pnpm && /^[[:space:]]*after[[:space:]]+9\.12\.0/ { after=NR; exit }
+  END { if (!before || !result || !after || !(before < result && result < after)) exit 1 }
+' <<< "$output"; then pass
+else fail "expected shared pnpm / pnpx card with before and after versions"; fi
+
 if awk '
   /▌ NPM SELF-UPDATE/ { in_npm=1 }
   in_npm && /version before/ { before=NR }

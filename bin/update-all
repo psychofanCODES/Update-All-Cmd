@@ -128,6 +128,7 @@ declare -a _ua_brew_untap_choices=()
 _ua_brew_trust_inspected=0
 
 declare -a _ua_sec_kind=()
+declare -a _ua_diagnostics=()
 declare -a _ua_sec_sev=()
 declare -a _ua_sec_target=()
 declare -a _ua_sec_id=()
@@ -199,9 +200,8 @@ Usage:
 
 Options:
   --dry-run                    Print each update command without applying updates.
-  -a, --all                    Auto-approve all safe updates & cache cleanup (zero upfront prompts).
-                               Firmware flashing remains opt-in (--firmware); Safety Coach findings
-                               still show an interactive remedy walkthrough at the end.
+  -a, --all                    Auto-approve routine updates and cleanup. Firmware remains opt-in.
+                               Use --non-interactive to skip the final menu.
   --firmware                   Opt in to applying installable Linux firmware updates (fwupdmgr).
   --no-anim                    Disable live watcher animations and pinned TUI bar.
   --no-color                   Disable ANSI color output (also honors NO_COLOR).
@@ -215,6 +215,8 @@ Options:
   -h, --help                   Show this help.
 
 Interactive:
+  After the receipt, press Enter to finish, R to review risks, S for settings,
+  or Q to quit the tab with shell integration. Agent settings apply to future runs.
   At optional live prompts, type a or all once to answer yes to every remaining
   safe cleanup question in that run, or pass -a/--all from the command line.
 
@@ -476,6 +478,7 @@ main() {
   augment_safe_path
   color_init
   tui_query_size
+  load_agent_settings
 
   _ua_run_selftests
   st_rc=$?
@@ -518,13 +521,17 @@ main() {
   prime_sudo || return $?
 
   tui_init
+  _ua_collect_diagnostics=1
   run_updates
+  _ua_collect_diagnostics=0
   sudo_keepalive_stop
   timings_save
   tui_teardown
 
   report
-  run_safety_coach_remedy
+  show_run_report
+  after_run_menu
+  if [ "$?" = 90 ]; then return 90; fi
   return "$rc"
 }
 

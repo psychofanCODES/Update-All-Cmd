@@ -310,7 +310,7 @@ describe_tool() {
     npm-globals) printf 'Updates globally installed npm CLIs already present on PATH.' ;;
     claude) printf 'Anthropic terminal assistant for codebase work; updated through its first-party claude update command.' ;;
     codex) printf 'OpenAI local coding-agent CLI; updated through its first-party codex update command.' ;;
-    hermes) printf 'Skipped on purpose: active agent runtimes should not be surprise-upgraded mid-workflow.' ;;
+    hermes|openclaw) printf 'Agent updates are manual by default. Settings controls future runs.' ;;
     brew) printf 'Homebrew package manager for Linux/macOS developer tools and formulae.' ;;
     uv) printf 'Fast Python package and tool manager; upgraded by its owning package manager here.' ;;
     pipx) printf 'Installs and upgrades isolated Python CLI applications.' ;;

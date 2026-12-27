@@ -1,48 +1,59 @@
 <div align="center">
 
-# Update All Cmd
+# update-all
 
-**One-stop, local-first Linux workstation updater, plain-English Safety Coach, and zero-dependency MCP server — built for humans and AI agents.**
+**Update your Linux workstation in one command. See what changed and decide what needs attention.**
 
 [![CI](https://github.com/psychofanCODES/Update-All-Cmd/actions/workflows/ci.yml/badge.svg)](https://github.com/psychofanCODES/Update-All-Cmd/actions/workflows/ci.yml)
 ![Bash CLI](https://img.shields.io/badge/Bash_3.2+-Zero_Stall_TUI-121011?logo=gnubash&logoColor=white)
 ![Linux](https://img.shields.io/badge/Linux-Universal_Workstations-FCC624?logo=linux&logoColor=111111)
-![Safety Coach](https://img.shields.io/badge/Safety_Coach-OSV_+_AI_Surfaces_+_Zero--Lockout-d97706)
+![Safety Coach](https://img.shields.io/badge/Safety_Coach-OSV_+_AI_Surfaces-d97706)
 ![MCP Server](https://img.shields.io/badge/MCP_Server-Zero--Dep_Stdio-0d9488)
 ![License: MIT](https://img.shields.io/badge/License-MIT-16a34a)
 
 <br/>
 
-![Animated live terminal run of update-all showing streaming updates, anchored bottom dock, changelog receipt, hardened Safety Coach, and AI safety log export](docs/live-run-animated.svg)
+![Animated example of package updates, a version receipt, the final menu and agent settings](docs/live-run-animated.svg)
+
+[Quick start](#quick-start) · [After the run](#after-the-run) · [Supported tools](#supported-update-surfaces) · [Architecture](#architecture-humans--ai-agents-one-guardrailed-core)
 
 </div>
 
 ---
 
-## Why This Exists
+## Quick start
 
-Modern Linux developer machines juggle OS packages, Homebrew/Linuxbrew, Node/Bun/Deno, Python (`uv`/`pipx`), Rust, coding-agent CLIs, and local AI stacks. And plenty of everyday people try out a local AI tutorial (running a small local model with an agent runtime and a handful of MCP plugins) and end up wondering:
-
-- **Did everything actually update cleanly — without hanging halfway on a `needrestart` prompt or expired `sudo`?**
-- **Is my PC still safe, or did a local AI agent or plugin quietly leave a door unlocked on my Wi-Fi?**
-- **What even is an "Untrusted Homebrew tap", an unpinned `npx -y` MCP server, or an exposed port — in plain, everyday English?**
-- **If I click a fix, will it accidentally lock me out of SSH, break Tailscale VPN, or kill LAN file sharing?**
-- **Can I hand one clean, redacted safety log to an AI assistant — or let an AI use an MCP server safely without letting a confused local model break my machine?**
-
-`update-all` answers all five in a single local-first, transparent tool. It is built for personal Linux workstations (Ubuntu/Debian, Fedora/RHEL/Silverblue, Arch, openSUSE, Alpine, Void) — **not** production fleet automation.
+`update-all` discovers installed package managers and runs their native updaters. It covers OS libraries, desktop apps, developer tools, and extensions. The receipt shows before and after versions where available, along with failures and skipped steps.
 
 ```bash
 git clone https://github.com/psychofanCODES/Update-All-Cmd.git
 cd Update-All-Cmd
 ./install.sh
 
-update-all --dry-run                 # Preview everything with zero changes
+update-all --dry-run                 # Preview update commands
 update-all                           # Interactive sweep + live dock + Safety Coach
-update-all --all --safety-log        # Unattended safe sweep + 0600 AI safety report
+update-all --all --non-interactive --safety-log  # Unattended run with a private report
 update-all --safety-only             # Fast read-only security & local AI surface audit
 ```
 
 ---
+
+## After the run
+
+The final menu appears after the receipt in an interactive terminal. Press a key and then Enter.
+
+| Choice | Action |
+| --- | --- |
+| **Enter** | Finish and return to the shell with the run's exit status. |
+| **R** | Review security findings and choose whether to act on each one. |
+| **S** | Change automatic update settings for Hermes and OpenClaw independently. |
+| **Q** | Confirm that you want to close the current shell. With Bash integration, the terminal handles tab closure. |
+
+**Hermes and OpenClaw default to manual updates**, including with `--all`. Opting in runs the agent's own `update --yes` command on future sweeps. Updates can restart services or interrupt active work. Settings are stored in `~/.config/update-all/settings.conf` or under `$XDG_CONFIG_HOME` when set.
+
+Each completed update sweep writes a private `last-run.txt` in `~/.local/state/update-all/` (or under `$XDG_STATE_HOME`). It records failed steps, selected warnings and errors, and safety findings. A local agent can read it through `update_all_read_last_run` and explain what happened. Dry runs preserve the previous report.
+
+To enable confirmed tab closure in your current interactive Bash session, run `source scripts/update-all-shell.sh` from the checkout. Without this integration, Q returns to the shell and shows how to exit.
 
 ## Architecture: Humans + AI Agents, One Guardrailed Core
 
@@ -65,12 +76,12 @@ update-all --safety-only             # Fast read-only security & local AI surfac
 
 ## Core Highlights
 
-- **Universal Linux auto-discovery:** Reads `/etc/os-release` and updates every installed distro and developer package manager automatically — missing tools report `SKIP` and never fail the run.
+- **Linux discovery:** Reads `/etc/os-release`, checks installed tools and reports unavailable managers as `SKIP`.
 - **Zero-stall, zero-mid-run-Enter execution:** Streams output live via `stdbuf -oL -eL` with closed stdin (`</dev/null`), non-interactive `apt`/`dpkg` flags (`DEBIAN_FRONTEND=noninteractive`, `NEEDRESTART_MODE=l`, `UCF_FORCE_CONFFOLD=1`, `DPkg::Lock::Timeout=60`), background `sudo` keepalive, and bounded timeouts (`timeout -k`) on every tier.
 - **Anchored 2-row TUI dock & kinetic watcher:** Pins a live progress dock (`--bar=bottom|top|off`) with self-calibrating EWMA ETAs (`~/.cache/update-all/timings.tsv`), `SIGWINCH` dynamic resize handling, compact terminal fallback, live counters (`↗ ✓ = · ✗`), and monochrome pulsing watcher (`--watcher=hybrid|braille|anthropic`).
-- **Dramatic `RECEIPT` changelog table:** Summarizes every upgraded package in a colorized Unicode `WHAT CHANGED` table (`PROGRAM / PACKAGE | BEFORE → AFTER | VIA`), plus reclaimed disk space (`412 MB`), `NEEDS YOUR ATTENTION`, compact `NO ACTION NEEDED`, `RUN DETAILS`, `CLEANUP NEXT STEPS`, and `AFTER-RUN CHECK-IN`.
+- **Readable receipts:** A color-coded `WHAT CHANGED` table shows package names, before and after versions, and the manager responsible. ASCII terminals get aligned plain-text borders and arrows.
 - **Safe, bounded cleanup:** Distro-aware package cleanup plus explicit bounded workstation cache cleanup (zero full-`$HOME` crawl — never touches project repos, databases, archives, active virtualenvs, or LLM weights).
-- **Hardened, Zero-Lockout Safety Coach:** Smart edge-case recognition filters benign Tailscale/VPN, SSH `:22`, mDNS, WS-Discovery, and ephemeral UDP sockets so Safety Coach never spams false positives or recommends commands that break your machine.
+- **Safety Coach:** Filters common local discovery traffic and known VPN patterns, explains findings in plain language, and asks before applying remedies.
 - **Local AI & Autonomous Agent Attack-Surface Audit:** Detects well-known local AI exposure vectors (`0.0.0.0` LLM/agent endpoints, unpinned `npx -y`/`uvx` MCP rug-pull vectors, plaintext HTTP MCPs, `curl|sh` MCP commands, global zero-prompt "YOLO" configs, Docker socket root escalation, weak key-file permissions, shell-profile secrets, and usrmerge-safe `PATH` hijacks).
 - **One-key AI Safety Log export (`[l]` or `--safety-log`):** Saves a redacted, `chmod 0600` JSON + Markdown handoff packet (`~/.local/state/update-all/safety-logs/latest.json` and `latest.md`) complete with anti-prompt-injection guardrails for any AI assistant.
 - **Zero-dependency Stdio MCP Server (`update-all-mcp`):** Pure Python 3 standard-library JSON-RPC 2.0 MCP server with dual-gate apply confirmation, `fcntl.flock` concurrency lock, cooldown loop protection, permanent firmware blocking over MCP, and a `0600` JSONL audit trail.
@@ -129,6 +140,7 @@ Press `[l]` during the Safety Coach walkthrough (or pass `--safety-log` / `--saf
 | `update_all_plan_updates` | Read-only | Dry-run preview (`--dry-run`, optional `live_probes: true`). Zero system changes. |
 | `update_all_safety_audit` | Read-only | Runs `--safety-only --json --safety-log`, returning structured findings + exported `latest.json` / `latest.md` paths. |
 | `update_all_read_latest_safety_log` | Read-only | Reads the latest exported `json` or `markdown` safety handoff log. |
+| `update_all_read_last_run` | Read-only | Reads the last completed update report, including failures and safety findings. |
 | `update_all_run_updates` | Guarded | **Defaults to `dry_run: true`.** Applying live updates requires **both** `dry_run: false` **and** `confirm_apply: true`. Permanently blocks `--firmware`, enforces `fcntl.flock` concurrency locking + 60s apply cooldown, runs `--non-interactive`, redacts all output, and logs every call to `mcp-audit.jsonl` (`0600`). |
 | `update_all_manage_allowlist` | Guarded | Lists, adds, or removes strict `tap:`, `port:`, or `mcp:` allowlist entries (`confirm: true` required). Hard-refuses `MAL-*`, `CRITICAL`, wildcards, and shell tokens. |
 
@@ -184,7 +196,7 @@ If `~/.local/bin` is not on your `PATH`, add `export PATH="$HOME/.local/bin:$PAT
 | Option | What it does |
 | --- | --- |
 | `--dry-run` | Prints each update command without applying updates. |
-| `-a`, `--all` | Auto-approves safe updates and cache cleanup (zero upfront prompts). Firmware stays opt-in (`--firmware`); Safety Coach still walks through findings interactively. |
+| `-a`, `--all` | Auto-approves routine updates and cache cleanup. Firmware stays opt-in. Use `--non-interactive` to skip the final menu. |
 | `--firmware` | Opts in to applying installable Linux firmware updates (`fwupdmgr`). |
 | `--safety-only` | Runs Safety Coach security, local AI attack-surface, and routine hygiene checks only (no package updates). |
 | `--safety-log[=PATH]` | Automatically exports redacted JSON + Markdown safety logs at run end. |
@@ -209,7 +221,8 @@ Missing tools report `SKIP`, never fatal.
 | **Desktop & Firmware** | `snap`, `flatpak`, `fwupdmgr` (strictly opt-in via `--firmware` or interactive prompt) |
 | **Developer Toolchains** | Homebrew/Linuxbrew (`brew`), `node`/`update-node`, `mise`, `volta`, `fnm`, `corepack`, `pnpm`, `yarn`, `bun`, `deno`, `npm` (self + globals), `uv`, `pipx`, `rustup`, `cargo` (`cargo-install-update`), `gh` extensions, `code`/`codium`/`code-insiders` extensions |
 | **Coding-Agent CLIs** | Claude Code (`claude update`), Codex CLI (`codex update`) |
-| **Manual by Design** | Project git repos, active agent daemon runtimes (Hermes/OpenClaw), containers/images, conda envs, AUR PKGBUILDs, large LLM weights, shell profile edits |
+| **Agent settings** | Hermes and OpenClaw are manual by default. Each has its own opt-in switch. |
+| **Manual by Design** | Project git repos, containers/images, conda envs, AUR PKGBUILDs, large LLM weights, shell profile edits |
 
 ---
 

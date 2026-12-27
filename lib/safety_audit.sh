@@ -13,7 +13,7 @@
 _safety_redact_text() {
   local text="$1"
   if declare -F redact_secrets >/dev/null 2>&1; then
-    printf '%s\n' "$text" | redact_secrets
+    redact_secrets "$text"
   else
     printf '%s\n' "$text"
   fi

@@ -296,7 +296,7 @@ version_of() {
     zypper) _ua_ver_line zypper --version ;;
     apk) _ua_ver_line apk --version ;;
     xbps) _ua_ver_line xbps-install --version ;;
-    node|mise|volta|fnm|corepack|pnpm|yarn|bun|deno|claude|codex|brew|uv|pipx|rustup|cargo|cargo-install-update|gh|code|codium|code-insiders|flatpak)
+    node|mise|volta|fnm|corepack|pnpm|yarn|bun|deno|claude|codex|hermes|openclaw|brew|uv|pipx|rustup|cargo|cargo-install-update|gh|code|codium|code-insiders|flatpak)
       _ua_ver_line "$1" --version ;;
     npm-active) _ua_ver_line npm --version ;;
     npm-bundled)
@@ -448,7 +448,16 @@ show_update_coverage_preflight() {
 
   printf '\n'
   coverage_manual_item "project repositories" "manual by design; each repo needs tests and rollback context"
-  coverage_manual_item "active agent runtimes" "manual by design; Hermes/OpenClaw-style stacks should not be surprise-upgraded"
+  if [ "${_ua_hermes_auto:-0}" = 1 ]; then
+    coverage_item "Hermes Agent" hermes "automatic updates enabled in Settings"
+  else
+    coverage_manual_item "Hermes Agent" "manual updates; change in Settings"
+  fi
+  if [ "${_ua_openclaw_auto:-0}" = 1 ]; then
+    coverage_item "OpenClaw" openclaw "automatic updates enabled in Settings"
+  else
+    coverage_manual_item "OpenClaw" "manual updates; change in Settings"
+  fi
   coverage_manual_item "containers/images" "manual by design; updating images can break running services"
   coverage_manual_item "conda environments" "manual by design; environment solves are project-specific"
   coverage_manual_item "shell profiles" "never sourced for update logic; do not store raw secrets in .bashrc"

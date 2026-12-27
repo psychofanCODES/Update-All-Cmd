@@ -29,10 +29,14 @@ _ua_phase() {
   banner "$1"
 }
 _ua_step_begin() {
+  _ua_current_step="${2:-$1}"
+  _ua_step_delta_start="${#_ua_delta_pkgs[@]}"
   _ua_last_status="OK"
   declare -F tui_step_begin >/dev/null 2>&1 && tui_step_begin "$1" "${2:-$1}"
 }
 _ua_step_end() {
+  unset _ua_current_step
+  unset _ua_step_delta_start
   declare -F tui_step_end >/dev/null 2>&1 && tui_step_end "$1" "${2:-$_ua_last_status}"
 }
 
@@ -56,10 +60,15 @@ record_pkg_delta() {
 
 track() {
   local label="$1" code_or_stat="$2" before="${3:-}" after="${4:-}" note="${5:-}" forced_status="${6:-}" status="" cb ca
+  local package_rows=0
+  if [ -n "${_ua_step_delta_start:-}" ] && [ "${#_ua_delta_pkgs[@]}" -gt "$_ua_step_delta_start" ]; then
+    package_rows=1
+    forced_status="UPDATED"
+    _ua_package_batch[${#_ua_labels[@]}]=1
+  fi
   _ua_labels+=("$label")
   _ua_before+=("$before")
   _ua_after+=("$after")
-  _ua_notes+=("$note")
 
   case "$code_or_stat" in
     UPDATED|OK|UNCHANGED|SKIP|FAIL)
@@ -70,6 +79,12 @@ track() {
       if [ "${code_or_stat:-1}" -ne 0 ]; then
         status="FAIL"
         rc=1
+        case "$code_or_stat" in
+          124) note="${note:+$note; }timed out (exit 124)" ;;
+          126) note="${note:+$note; }command could not run (exit 126)" ;;
+          127) note="${note:+$note; }command not found (exit 127)" ;;
+          *) note="${note:+$note; }exit ${code_or_stat:-1}" ;;
+        esac
       elif [ -n "$forced_status" ]; then
         status="$forced_status"
       elif [ -n "$before" ] && [ -n "$after" ] && [ "$before" != "$after" ]; then
@@ -82,6 +97,7 @@ track() {
       ;;
   esac
 
+  _ua_notes+=("$note")
   _ua_stats+=("$status")
   _ua_last_status="$status"
   case "$status" in
@@ -92,7 +108,7 @@ track() {
     FAIL)      _ua_count_fail=$(( _ua_count_fail + 1 )) ;;
   esac
 
-  if [ "$status" = "UPDATED" ] && [ -n "$before" ] && [ -n "$after" ] && [ "$before" != "$after" ]; then
+  if [ "$package_rows" = 0 ] && [ "$status" = "UPDATED" ] && [ -n "$before" ] && [ -n "$after" ] && [ "$before" != "$after" ]; then
     case "$before" in
       *" upgradable") ;;
       *)
@@ -114,7 +130,9 @@ track() {
   fi
 
   tool_result "$status" "$note"
-  if [ -n "$before" ] || [ -n "$after" ]; then
+  if [ "$package_rows" = 1 ]; then
+    print_package_changes "$_ua_step_delta_start"
+  elif [ -n "$before" ] || [ -n "$after" ]; then
     print_receipt_version_pair "$status" "$before" "$after" "version" "   " 15
   fi
 }
@@ -224,23 +242,15 @@ output_implies_update() {
   grep -Eiq '(^|[[:space:]])changed [1-9][0-9]* packages?|(^|[[:space:]])(added|removed|updated|upgraded) [1-9][0-9]* packages?|(^|[[:space:]])Upgraded [1-9][0-9]* outdated packages?' >/dev/null 2>&1
 }
 
-first_arrow_delta() {
-  sed -nE 's/^[[:space:]]*([^[:space:]]+)[[:space:]]+([^[:space:]]+)[[:space:]]+->[[:space:]]+([^[:space:]()]+).*/\1|\2|\3/p' | sed -n '1p'
+package_arrow_deltas() {
+  sed -nE 's/^[[:space:]]*(==>[[:space:]]*)?([A-Za-z0-9_.@\/-]+)[[:space:]]+([0-9][^[:space:]]*)[[:space:]]+(->|→|==>)[[:space:]]+([0-9][^[:space:](),!]*).*/\2|\3|\5/p'
 }
 
-uv_tool_delta() {
-  awk '
-    /^Modified .* environment/ { env=$0; sub(/^Modified /, "", env); sub(/ environment$/, "", env) }
-    /^[[:space:]]*-[[:space:]]*[^=]+==/ && old == "" { old=$0; sub(/^[[:space:]]*-[[:space:]]*/, "", old) }
-    /^[[:space:]]*\+[[:space:]]*[^=]+==/ && new == "" { new=$0; sub(/^[[:space:]]*\+[[:space:]]*/, "", new) }
-    END {
-      if (old != "" && new != "") {
-        old_pkg=old; new_pkg=new; sub(/==.*/, "", old_pkg); sub(/==.*/, "", new_pkg)
-        old_ver=old; new_ver=new; sub(/^[^=]+==/, "", old_ver); sub(/^[^=]+==/, "", new_ver)
-        if (old_pkg == new_pkg) printf "%s|%s|%s|%s\n", old_pkg, old_ver, new_ver, env
-      }
-    }
-  '
+print_package_changes() {
+  local i
+  for ((i = $1; i < ${#_ua_delta_pkgs[@]}; i++)); do
+    print_receipt_version_pair UPDATED "${_ua_delta_before[i]}" "${_ua_delta_after[i]}" "${_ua_delta_pkgs[i]}" "   " 15
+  done
 }
 
 # --- Individual package delta extractors for Receipt Changelog Table ---
@@ -257,15 +267,95 @@ extract_brew_deltas() {
   [ -n "$out" ] || return 0
   while IFS='|' read -r pkg old new; do
     [ -n "$pkg" ] && record_pkg_delta "$pkg" "$old" "$new" "brew"
-  done < <(printf '%s\n' "$out" | sed -nE 's/^[[:space:]]*([A-Za-z0-9_.@\/-]+)[[:space:]]+([0-9][^[:space:]]*)[[:space:]]+->[[:space:]]+([0-9][^[:space:]()]*).*/\1|\2|\3/p')
+  done < <(printf '%s\n' "$out" | awk '
+    /^==>/ {
+      saw_heading=1
+      name=""
+      summary=($2 == "Upgraded")
+      if ($2 == "Upgrading" && NF == 3) name=$3
+      if ($3 ~ /^[0-9]/ && $4 == "->" && $5 ~ /^[0-9]/) print
+      next
+    }
+    name != "" {
+      if ($1 ~ /^[0-9]/ && $2 == "->" && $3 ~ /^[0-9]/) print name, $1, $2, $3
+      name=""
+    }
+    summary || !saw_heading { print }
+  ' | package_arrow_deltas)
+}
+
+update_agent() {
+  local name="$1" title="$2" enabled="$3" before after code
+  if [ "$enabled" != 1 ]; then
+    section "$title"
+    tool_card "$name" "$title" "manual updates" "$name"
+    skip_step "$title" "manual updates; change in Settings"
+    return 0
+  fi
+  if ! command -v "$name" >/dev/null 2>&1; then
+    skip_tool "$name" "$title" "$title" "$name command not installed" "$name"
+    return 0
+  fi
+  _ua_step_begin "$name" "$title"
+  section "$title"
+  before="$(version_of "$name" || true)"
+  tool_card "$name" "$title" "$before" "$name update"
+  run_cmd "$name" update --yes
+  code=$?
+  after="$(version_of "$name" || true)"
+  track "$title" "$code" "$before" "$after" "automatic updates enabled in Settings"
+  _ua_step_end "$name"
+}
+
+is_protected_agent() {
+  case "${1##*/}" in
+    hermes|hermes-agent|openclaw) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+
+# Bulk commands have no shared exclusion flag. Use explicit targets only
+# when a protected tool is present. Keep the normal bulk path otherwise.
+select_upgrade_targets() {
+  local inventory="$1" name version protected=0
+  upgrade_targets=()
+  while read -r name version; do
+    [ -n "$name" ] || continue
+    if is_protected_agent "$name"; then
+      protected=1
+    elif [[ "$name" =~ ^[a-zA-Z0-9@][a-zA-Z0-9_./@+-]*$ ]]; then
+      upgrade_targets+=("$name")
+    fi
+  done <<< "$inventory"
+  if [ "$protected" = 0 ]; then
+    upgrade_targets=()
+    return 0
+  fi
+  [ "${#upgrade_targets[@]}" -gt 0 ] || return 1
+}
+
+snapshot_npm_globals() {
+  [ "${UPDATE_ALL_DRY_RUN:-0}" != 1 ] || return 0
+  _ua_probe_bounded npm ls -g --depth=0 --json | node -e '
+    const data = JSON.parse(require("fs").readFileSync(0, "utf8"));
+    for (const [name, pkg] of Object.entries(data.dependencies || {})) {
+      if (pkg.version) console.log(name, pkg.version);
+    }
+  ' 2>/dev/null
 }
 
 extract_npm_deltas() {
   local out="${1:-}" pkg old new
-  [ -n "$out" ] || return 0
   while IFS='|' read -r pkg old new; do
     [ -n "$pkg" ] && record_pkg_delta "$pkg" "$old" "$new" "npm"
-  done < <(printf '%s\n' "$out" | sed -nE 's/^[[:space:]]*(@?[A-Za-z0-9_.-]+(\/[A-Za-z0-9_.-]+)?)[[:space:]]+([0-9][^[:space:]]*)[[:space:]]+->[[:space:]]+([0-9][^[:space:]()]*).*/\1|\3|\4/p')
+  done < <(
+    printf '%s\n' "$out" | package_arrow_deltas
+    printf '%s\n' "${2:-}" "" "${3:-}" | awk '
+      !NF { after=1; next }
+      !after { previous[$1]=$2; next }
+      $1 in previous && previous[$1] != $2 { print $1 "|" previous[$1] "|" $2 }
+    '
+  )
 }
 
 extract_uv_deltas() {
@@ -274,25 +364,42 @@ extract_uv_deltas() {
   while IFS='|' read -r pkg old new; do
     [ -n "$pkg" ] && record_pkg_delta "$pkg" "$old" "$new" "uv"
   done < <(printf '%s\n' "$out" | awk '
+    /^Modified .* environment/ { for (p in previous) delete previous[p] }
     /^[[:space:]]*-[[:space:]]*[^=]+==/ {
       s=$0; sub(/^[[:space:]]*-[[:space:]]*/, "", s); p=s; v=s; sub(/==.*/, "", p); sub(/^[^=]+==/, "", v)
-      old_pkg=p; old_ver=v
+      previous[p]=v
     }
     /^[[:space:]]*\+[[:space:]]*[^=]+==/ {
       s=$0; sub(/^[[:space:]]*\+[[:space:]]*/, "", s); p=s; v=s; sub(/==.*/, "", p); sub(/^[^=]+==/, "", v)
-      if (p == old_pkg && old_ver != "" && v != old_ver) {
-        printf "%s|%s|%s\n", p, old_ver, v; old_pkg=""; old_ver=""
+      if (p in previous && v != previous[p]) {
+        printf "%s|%s|%s\n", p, previous[p], v; delete previous[p]
       }
     }
   ')
+}
+
+python_tool_failure_note() {
+  local manager="$1" output="$2"
+  printf '%s\n' "$output" | awk -v manager="$manager" '
+    manager == "pipx" && $1 == "Not" && $2 == "upgrading" && /invalid python interpreter/ {
+      name=$3; sub(/\.$/, "", name)
+      if (name ~ /^[[:alnum:]_.-]+$/) names=names (names ? ", " : "") name
+    }
+    manager == "uv" && $1 == "error:" && $2 == "Failed" && $3 == "to" && $4 == "upgrade" {
+      if ($5 ~ /^[[:alnum:]_.-]+$/) names=names (names ? ", " : "") $5
+    }
+    END {
+      if (names) print names (manager == "pipx" ? " need a working Python interpreter" : " could not be upgraded")
+    }
+  '
 }
 
 extract_pipx_deltas() {
   local out="${1:-}" pkg old new
   [ -n "$out" ] || return 0
   while IFS='|' read -r pkg old new; do
-    [ -n "$pkg" ] && record_pkg_delta "$pkg" "$old" "$new" "pipx"
-  done < <(printf '%s\n' "$out" | sed -nE 's/.*upgraded package[[:space:]]+([^[:space:]]+)[[:space:]]+from[[:space:]]+([^[:space:]]+)[[:space:]]+to[[:space:]]+([^[:space:],!]+).*/\1|\2|\3/p')
+    [ -n "$pkg" ] && [ "$old" != "$new" ] && record_pkg_delta "$pkg" "$old" "$new" "pipx"
+  done < <(printf '%s\n' "$out" | sed -E 's/^[[:space:]]*(==>[[:space:]]*)?upgraded package ([^[:space:]]+) from ([^[:space:]]+) to /\2 \3 -> /' | package_arrow_deltas)
 }
 
 extract_snap_deltas() {
@@ -719,6 +826,7 @@ run_updates() {
     _ua_step_end "fnm"
   fi
 
+  local pnpm_tools="pnpm"
   if [ "$_ua_has_corepack" = 1 ]; then
     _ua_step_begin "corepack" "corepack enable"
     before="$(version_of corepack 2>/dev/null || true)"
@@ -738,14 +846,18 @@ run_updates() {
     _ua_step_end "corepack"
 
     if [ "$_ua_has_pnpm" = 1 ]; then
-      _ua_step_begin "pnpm" "pnpm self-update"
+      # Corepack activates both commands from the same pnpm release.
+      if command -v pnpx >/dev/null 2>&1; then
+        pnpm_tools="pnpm / pnpx"
+      fi
+      _ua_step_begin "pnpm" "$pnpm_tools self-update"
       before="$(version_of pnpm 2>/dev/null || true)"
-      section "pnpm self-update"
-      tool_card "pnpm" "pnpm package manager" "$before" "pnpm@latest"
+      section "$pnpm_tools self-update"
+      tool_card "pnpm" "$pnpm_tools package manager" "$before" "pnpm@latest"
       run_bounded "$UPDATE_ALL_COREPACK_TIMEOUT" env COREPACK_ENABLE_DOWNLOAD_PROMPT=0 corepack prepare pnpm@latest --activate
       code=$?
       after="$(version_of pnpm 2>/dev/null || true)"
-      track "pnpm (corepack)" "$code" "$before" "$after" "bounded by UPDATE_ALL_COREPACK_TIMEOUT (default 90s)"
+      track "$pnpm_tools (corepack)" "$code" "$before" "$after" "bounded by UPDATE_ALL_COREPACK_TIMEOUT (default 90s)"
       _ua_step_end "pnpm"
     else
       skip_tool "pnpm" "pnpm package manager" "pnpm self-update" "pnpm is not activated/installed" "pnpm@latest"
@@ -868,20 +980,31 @@ run_updates() {
     else
       show_pending_npm_globals
       local npm_globals_output="" npm_globals_code=0 npm_claude_code=0
-      run_cmd_capture npm_globals_output npm update -g --no-fund
-      npm_globals_code=$?
-      extract_npm_deltas "$npm_globals_output"
-      if printf '%s\n' "$npm_globals_output" | npm_output_needs_claude_script_retry; then
-        printf '   %b%s%b npm blocked Claude Code postinstall during the global sweep; retrying that trusted package with scripts enabled for this command.\n' "$C_LABEL" "note" "$C_RESET"
-        run_cmd npm install -g --ignore-scripts=false @anthropic-ai/claude-code@latest --no-fund
-        npm_claude_code=$?
-        if [ "$npm_globals_code" -eq 0 ] && [ "$npm_claude_code" -eq 0 ]; then
-          track "npm globals" 0 "" "" "global packages updated; Claude Code postinstall warning auto-resolved"
-        else
-          track "npm globals" 1 "" "" "npm update exit=$npm_globals_code, Claude Code script retry exit=$npm_claude_code"
-        fi
+      local npm_before="" npm_after="" npm_note=""
+      local -a upgrade_targets=()
+      if ! npm_before="$(snapshot_npm_globals)"; then
+        skip_step "npm globals" "could not verify installed packages for Hermes and OpenClaw"
+      elif ! select_upgrade_targets "$npm_before"; then
+        skip_step "npm globals" "only protected agents installed"
       else
-        track "npm globals" "$npm_globals_code"
+        run_cmd_capture npm_globals_output npm update -g --no-fund "${upgrade_targets[@]}"
+        npm_globals_code=$?
+        if printf '%s\n' "$npm_globals_output" | npm_output_needs_claude_script_retry; then
+          printf '   %b%s%b npm blocked Claude Code postinstall during the global sweep; retrying that trusted package with scripts enabled for this command.\n' "$C_LABEL" "note" "$C_RESET"
+          run_cmd npm install -g --ignore-scripts=false @anthropic-ai/claude-code@latest --no-fund
+          npm_claude_code=$?
+          if [ "$npm_globals_code" -eq 0 ] && [ "$npm_claude_code" -eq 0 ]; then
+            npm_note="global packages updated; Claude Code postinstall warning auto-resolved"
+          else
+            npm_note="npm update exit=$npm_globals_code, Claude Code script retry exit=$npm_claude_code"
+            npm_globals_code=1
+          fi
+        fi
+        if [ -n "$npm_before" ]; then
+          npm_after="$(snapshot_npm_globals || true)"
+        fi
+        extract_npm_deltas "$npm_globals_output" "$npm_before" "$npm_after"
+        track "npm globals" "$npm_globals_code" "" "" "$npm_note"
       fi
     fi
     _ua_step_end "npm-globals"
@@ -938,7 +1061,8 @@ run_updates() {
     skip_tool "codex" "OpenAI Codex CLI" "codex" "codex command not installed" "codex update"
   fi
 
-  skip_tool "hermes" "Hermes Agent" "Hermes Agent" "intentionally not updated here; avoids breaking active agent workflows" "hermes-agent"
+  update_agent hermes "Hermes Agent" "${_ua_hermes_auto:-0}"
+  update_agent openclaw "OpenClaw" "${_ua_openclaw_auto:-0}"
 
   # ===== TOOLS =====
   _ua_phase "TOOLS"
@@ -952,22 +1076,44 @@ run_updates() {
     fi
     show_pending_brew_updates
     local brew_output="" brew_code=0 delta_count_before=0
-    run_shell_capture brew_output 'HOMEBREW_NO_ENV_HINTS=1 brew update && HOMEBREW_NO_ENV_HINTS=1 brew upgrade'
-    brew_code=$?
-    delta_count_before="${#_ua_delta_pkgs[@]}"
-    extract_brew_deltas "$brew_output"
-    after="$(version_of brew 2>/dev/null || true)"
-    if printf '%s\n' "$brew_output" | output_implies_update || [ "${#_ua_delta_pkgs[@]}" -gt "$delta_count_before" ]; then
-      local brew_delta="" brew_name="" brew_old="" brew_new=""
-      brew_delta="$(printf '%s\n' "$brew_output" | first_arrow_delta)"
-      if [ -n "$brew_delta" ]; then
-        IFS='|' read -r brew_name brew_old brew_new <<< "$brew_delta"
-        track "brew formula: $brew_name" "$brew_code" "$brew_name $brew_old" "$brew_new" "Homebrew upgraded this formula; Homebrew itself is $(receipt_version "$after")" "UPDATED"
-      else
-        track "brew upgrade" "$brew_code" "$before" "$after" "Homebrew upgraded one or more formulae; see the Homebrew lines above for package names" "UPDATED"
-      fi
+    local brew_inventory=""
+    local -a upgrade_targets=()
+    if [ "$UPDATE_ALL_DRY_RUN" != 1 ] && ! brew_inventory="$(_ua_probe_bounded brew list --full-name)"; then
+      skip_step "brew upgrade" "could not verify installed packages for Hermes and OpenClaw"
+    elif ! select_upgrade_targets "$brew_inventory"; then
+      skip_step "brew upgrade" "only protected agents installed"
     else
-      track "brew upgrade" "$brew_code" "$before" "$after" "Homebrew updates itself and brew-managed formulae"
+      if [ "${#upgrade_targets[@]}" -gt 0 ]; then
+        run_cmd env HOMEBREW_NO_ENV_HINTS=1 brew update
+        brew_code=$?
+        if [ "$brew_code" -eq 0 ]; then
+          local outdated="" formula=""
+          outdated="$(_ua_probe_bounded brew outdated --quiet)"
+          brew_code=$?
+          upgrade_targets=()
+          while read -r formula; do
+            [[ "$formula" =~ ^[a-zA-Z0-9][a-zA-Z0-9_./@+-]*$ ]] || continue
+            is_protected_agent "$formula" || upgrade_targets+=("$formula")
+          done <<< "$outdated"
+          if [ "$brew_code" -eq 0 ] && [ "${#upgrade_targets[@]}" -gt 0 ]; then
+            run_cmd_capture brew_output env HOMEBREW_NO_ENV_HINTS=1 brew upgrade "${upgrade_targets[@]}"
+            brew_code=$?
+          fi
+        fi
+      else
+        run_shell_capture brew_output 'HOMEBREW_NO_ENV_HINTS=1 brew update && HOMEBREW_NO_ENV_HINTS=1 brew upgrade'
+        brew_code=$?
+      fi
+      delta_count_before="${#_ua_delta_pkgs[@]}"
+      if [ "$brew_code" -eq 0 ]; then
+        extract_brew_deltas "$brew_output"
+      fi
+      after="$(version_of brew 2>/dev/null || true)"
+      if printf '%s\n' "$brew_output" | output_implies_update || [ "${#_ua_delta_pkgs[@]}" -gt "$delta_count_before" ]; then
+        track "brew upgrade" "$brew_code" "$before" "$after" "Homebrew $(receipt_version "$after")" "UPDATED"
+      else
+        track "brew upgrade" "$brew_code" "$before" "$after" "Homebrew updates itself and brew-managed formulae"
+      fi
     fi
     _ua_step_end "brew-upgrade"
   else
@@ -999,26 +1145,44 @@ run_updates() {
     _ua_step_begin "uv-tools" "uv tool upgrade"
     section "uv tool upgrade"
     tool_card "uv" "uv-installed tools"
-    local uv_tool_output="" uv_tool_code=0 uv_delta="" uv_pkg="" uv_old="" uv_new="" uv_env="" uv_note="" uv_forced=""
-    run_cmd_capture uv_tool_output uv tool upgrade --all
-    uv_tool_code=$?
-    extract_uv_deltas "$uv_tool_output"
-    uv_delta="$(printf '%s\n' "$uv_tool_output" | uv_tool_delta)"
-    if [ -n "$uv_delta" ]; then
-      IFS='|' read -r uv_pkg uv_old uv_new uv_env <<< "$uv_delta"
-      uv_note="uv updated ${uv_env:-an installed tool} environment"
-      uv_forced="UPDATED"
-    fi
-    if [ "$uv_tool_code" -eq 0 ] && printf '%s\n' "$uv_tool_output" | uv_output_has_stale_extra_warning; then
-      uv_note="${uv_note:+$uv_note; }one installed tool reports stale optional-extra metadata"
-      add_concern "uv tool metadata warning" "uv reported that an installed Python tool references an optional extra that no longer exists, but the tool-upgrade command still completed." "This is not an update-all failure. If it keeps appearing, reinstall or replace the specific uv tool that prints the warning."
-    fi
-    if [ -n "$uv_forced" ]; then
-      track "uv tool: $uv_pkg" "$uv_tool_code" "$uv_pkg $uv_old" "$uv_new" "$uv_note" "$uv_forced"
-    elif [ "$uv_tool_code" -eq 0 ] && [ -n "$uv_note" ]; then
-      track "uv tool upgrade" 0 "" "" "$uv_note"
+    local uv_tool_output="" uv_tool_code=0 uv_note="" uv_forced=""
+    local uv_inventory=""
+    local -a upgrade_targets=()
+    if [ "$UPDATE_ALL_DRY_RUN" != 1 ] && ! uv_inventory="$(_ua_probe_bounded uv tool list)"; then
+      skip_step "uv tool upgrade" "could not verify installed tools for Hermes and OpenClaw"
+    elif ! select_upgrade_targets "$uv_inventory"; then
+      skip_step "uv tool upgrade" "only protected agents installed"
     else
-      track "uv tool upgrade" "$uv_tool_code"
+      if [ "${#upgrade_targets[@]}" -gt 0 ]; then
+        run_cmd_capture uv_tool_output uv tool upgrade "${upgrade_targets[@]}"
+      else
+        run_cmd_capture uv_tool_output uv tool upgrade --all
+      fi
+      uv_tool_code=$?
+      delta_count_before="${#_ua_delta_pkgs[@]}"
+      extract_uv_deltas "$uv_tool_output"
+      if [ "${#_ua_delta_pkgs[@]}" -gt "$delta_count_before" ]; then
+        uv_note="uv updated installed tool packages"
+        uv_forced="UPDATED"
+      fi
+      if [ "$uv_tool_code" -ne 0 ]; then
+        local uv_failure=""
+        uv_failure="$(python_tool_failure_note uv "$uv_tool_output")"
+        if [ -n "$uv_failure" ]; then
+          uv_note="${uv_note:+$uv_note; }$uv_failure"
+        fi
+      fi
+      if [ "$uv_tool_code" -eq 0 ] && printf '%s\n' "$uv_tool_output" | uv_output_has_stale_extra_warning; then
+        uv_note="${uv_note:+$uv_note; }one installed tool reports stale optional-extra metadata"
+        add_concern "uv tool metadata warning" "uv reported that an installed Python tool references an optional extra that no longer exists, but the tool-upgrade command still completed." "This is not an update-all failure. If it keeps appearing, reinstall or replace the specific uv tool that prints the warning."
+      fi
+      if [ -n "$uv_forced" ]; then
+        track "uv tool upgrade" "$uv_tool_code" "" "" "$uv_note" "$uv_forced"
+      elif [ -n "$uv_note" ]; then
+        track "uv tool upgrade" "$uv_tool_code" "" "" "$uv_note"
+      else
+        track "uv tool upgrade" "$uv_tool_code"
+      fi
     fi
     _ua_step_end "uv-tools"
   else
@@ -1033,12 +1197,20 @@ run_updates() {
     tool_card "pipx" "pipx Python CLIs" "$before"
     delta_count_before="${#_ua_delta_pkgs[@]}"
     forced_status=""
-    run_cmd_capture out env PIP_NO_INPUT=1 pipx upgrade-all
+    COLUMNS=4096 run_cmd_capture out env PIP_NO_INPUT=1 pipx upgrade-all --skip hermes hermes-agent openclaw
     code=$?
     extract_pipx_deltas "$out"
     [ "${#_ua_delta_pkgs[@]}" -gt "$delta_count_before" ] && forced_status="UPDATED"
     after="$(version_of pipx 2>/dev/null || true)"
-    track "pipx upgrade-all" "$code" "$before" "$after" "" "$forced_status"
+    local pipx_note=""
+    if [ "$code" -ne 0 ]; then
+      pipx_note="$(python_tool_failure_note pipx "$out")"
+    fi
+    if [ "$forced_status" = UPDATED ]; then
+      track "pipx upgrade-all" "$code" "" "" "Python CLI packages upgraded${pipx_note:+; $pipx_note}" "$forced_status"
+    else
+      track "pipx upgrade-all" "$code" "$before" "$after" "$pipx_note"
+    fi
     _ua_step_end "pipx"
   else
     skip_tool "pipx" "pipx Python CLIs" "pipx upgrade-all" "pipx command not installed" "pipx"

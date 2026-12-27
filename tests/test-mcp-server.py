@@ -103,6 +103,7 @@ def main() -> int:
                 {"jsonrpc": "2.0", "id": 7, "method": "tools/call", "params": {"name": "update_all_safety_audit", "arguments": {"export_log": True}}},
                 {"jsonrpc": "2.0", "id": 8, "method": "tools/call", "params": {"name": "update_all_read_latest_safety_log", "arguments": {"format": "markdown"}}},
                 {"jsonrpc": "2.0", "id": 9, "method": "resources/read", "params": {"uri": "update-all://safety-log/latest.json"}},
+                {"jsonrpc": "2.0", "id": 10, "method": "tools/call", "params": {"name": "update_all_read_last_run", "arguments": {}}},
             ],
             env,
         )
@@ -120,6 +121,7 @@ def main() -> int:
                 "update_all_plan_updates",
                 "update_all_safety_audit",
                 "update_all_read_latest_safety_log",
+                "update_all_read_last_run",
                 "update_all_run_updates",
                 "update_all_manage_allowlist",
             },
@@ -146,6 +148,13 @@ def main() -> int:
 
         res_read = by_id[9]["result"]["contents"][0]["text"]
         check("AI-EXPOSED-TCP-8644" in res_read, "resources/read serves latest.json")
+        check(not by_id[10]["result"]["structuredContent"]["available"], "missing last run is explicit")
+        run_report = pathlib.Path(env["XDG_STATE_HOME"]) / "update-all" / "last-run.txt"
+        run_report.write_text("pipx upgrade-all | invalid interpreter\n", encoding="utf-8")
+        report_result = run_rpc_session([
+            {"jsonrpc": "2.0", "id": 11, "method": "tools/call", "params": {"name": "update_all_read_last_run", "arguments": {}}},
+        ], env)[0]["result"]["structuredContent"]
+        check("invalid interpreter" in report_result["report"] and "untrusted" in report_result["guidance"], "local agent can read the last run")
 
         # 2. Guardrail tests: run_updates default dry-run, missing confirm_apply block, live apply + cooldown block
         guard_responses = run_rpc_session(
