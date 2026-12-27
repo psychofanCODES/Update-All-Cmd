@@ -62,6 +62,7 @@ _ua_reclaimed_kb=0
 _ua_firmware_choice="no"
 _ua_apt_cleanup_choice="no"
 _ua_workstation_cleanup_choice="no"
+_ua_no_cleanup=0
 _ua_answer_all_choice="no"
 
 _ua_distro_id=""
@@ -200,8 +201,9 @@ Usage:
 
 Options:
   --dry-run                    Print each update command without applying updates.
-  -a, --all                    Auto-approve routine updates and cleanup. Firmware remains opt-in.
+  -a, --all                    Also approve full package and cache cleanup. Firmware remains opt-in.
                                Use --non-interactive to skip the final menu.
+  --no-cleanup                 Skip all cleanup. By default, routine runs prune stale apt, npm, and uv caches.
   --firmware                   Opt in to applying installable Linux firmware updates (fwupdmgr).
   --no-anim                    Disable live watcher animations and pinned TUI bar.
   --no-color                   Disable ANSI color output (also honors NO_COLOR).
@@ -244,6 +246,9 @@ parse_args() {
         ;;
       -a|--all)
         _ua_answer_all_choice="yes"
+        ;;
+      --no-cleanup)
+        _ua_no_cleanup=1
         ;;
       --firmware)
         UPDATE_ALL_FIRMWARE_FLAG=1

@@ -1,0 +1,345 @@
+<svg class="rich-terminal" viewBox="0 0 1531 1733.6" xmlns="http://www.w3.org/2000/svg">
+    <!-- Generated with Rich https://www.textualize.io -->
+    <style>
+
+    @font-face {
+        font-family: "Fira Code";
+        src: local("FiraCode-Regular"),
+                url("https://cdnjs.cloudflare.com/ajax/libs/firacode/6.2.0/woff2/FiraCode-Regular.woff2") format("woff2"),
+                url("https://cdnjs.cloudflare.com/ajax/libs/firacode/6.2.0/woff/FiraCode-Regular.woff") format("woff");
+        font-style: normal;
+        font-weight: 400;
+    }
+    @font-face {
+        font-family: "Fira Code";
+        src: local("FiraCode-Bold"),
+                url("https://cdnjs.cloudflare.com/ajax/libs/firacode/6.2.0/woff2/FiraCode-Bold.woff2") format("woff2"),
+                url("https://cdnjs.cloudflare.com/ajax/libs/firacode/6.2.0/woff/FiraCode-Bold.woff") format("woff");
+        font-style: bold;
+        font-weight: 700;
+    }
+
+    .terminal-2639703955-matrix {
+        font-family: Fira Code, monospace;
+        font-size: 20px;
+        line-height: 24.4px;
+        font-variant-east-asian: full-width;
+    }
+
+    .terminal-2639703955-title {
+        font-size: 18px;
+        font-weight: bold;
+        font-family: arial;
+    }
+
+    .terminal-2639703955-r1 { fill: #ffffff;font-weight: bold }
+.terminal-2639703955-r2 { fill: #e2e8f0 }
+.terminal-2639703955-r3 { fill: #585858 }
+.terminal-2639703955-r4 { fill: #ffaf5f;font-weight: bold }
+.terminal-2639703955-r5 { fill: #5f8787 }
+.terminal-2639703955-r6 { fill: #afffff;font-weight: bold }
+.terminal-2639703955-r7 { fill: #87afaf }
+.terminal-2639703955-r8 { fill: #ffd787 }
+.terminal-2639703955-r9 { fill: #00af5f }
+.terminal-2639703955-r10 { fill: #8a8a8a }
+.terminal-2639703955-r11 { fill: #fde047 }
+.terminal-2639703955-r12 { fill: #bcbcbc }
+.terminal-2639703955-r13 { fill: #87ffaf;font-weight: bold }
+.terminal-2639703955-r14 { fill: #87afd7 }
+.terminal-2639703955-r15 { fill: #ffaf00;font-weight: bold }
+.terminal-2639703955-r16 { fill: #d7af5f }
+    </style>
+
+    <defs>
+    <clipPath id="terminal-2639703955-clip-terminal">
+      <rect x="0" y="0" width="1511.8" height="1682.6" />
+    </clipPath>
+    <clipPath id="terminal-2639703955-line-0">
+    <rect x="0" y="1.5" width="1512.8" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2639703955-line-1">
+    <rect x="0" y="25.9" width="1512.8" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2639703955-line-2">
+    <rect x="0" y="50.3" width="1512.8" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2639703955-line-3">
+    <rect x="0" y="74.7" width="1512.8" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2639703955-line-4">
+    <rect x="0" y="99.1" width="1512.8" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2639703955-line-5">
+    <rect x="0" y="123.5" width="1512.8" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2639703955-line-6">
+    <rect x="0" y="147.9" width="1512.8" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2639703955-line-7">
+    <rect x="0" y="172.3" width="1512.8" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2639703955-line-8">
+    <rect x="0" y="196.7" width="1512.8" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2639703955-line-9">
+    <rect x="0" y="221.1" width="1512.8" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2639703955-line-10">
+    <rect x="0" y="245.5" width="1512.8" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2639703955-line-11">
+    <rect x="0" y="269.9" width="1512.8" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2639703955-line-12">
+    <rect x="0" y="294.3" width="1512.8" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2639703955-line-13">
+    <rect x="0" y="318.7" width="1512.8" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2639703955-line-14">
+    <rect x="0" y="343.1" width="1512.8" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2639703955-line-15">
+    <rect x="0" y="367.5" width="1512.8" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2639703955-line-16">
+    <rect x="0" y="391.9" width="1512.8" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2639703955-line-17">
+    <rect x="0" y="416.3" width="1512.8" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2639703955-line-18">
+    <rect x="0" y="440.7" width="1512.8" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2639703955-line-19">
+    <rect x="0" y="465.1" width="1512.8" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2639703955-line-20">
+    <rect x="0" y="489.5" width="1512.8" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2639703955-line-21">
+    <rect x="0" y="513.9" width="1512.8" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2639703955-line-22">
+    <rect x="0" y="538.3" width="1512.8" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2639703955-line-23">
+    <rect x="0" y="562.7" width="1512.8" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2639703955-line-24">
+    <rect x="0" y="587.1" width="1512.8" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2639703955-line-25">
+    <rect x="0" y="611.5" width="1512.8" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2639703955-line-26">
+    <rect x="0" y="635.9" width="1512.8" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2639703955-line-27">
+    <rect x="0" y="660.3" width="1512.8" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2639703955-line-28">
+    <rect x="0" y="684.7" width="1512.8" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2639703955-line-29">
+    <rect x="0" y="709.1" width="1512.8" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2639703955-line-30">
+    <rect x="0" y="733.5" width="1512.8" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2639703955-line-31">
+    <rect x="0" y="757.9" width="1512.8" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2639703955-line-32">
+    <rect x="0" y="782.3" width="1512.8" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2639703955-line-33">
+    <rect x="0" y="806.7" width="1512.8" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2639703955-line-34">
+    <rect x="0" y="831.1" width="1512.8" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2639703955-line-35">
+    <rect x="0" y="855.5" width="1512.8" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2639703955-line-36">
+    <rect x="0" y="879.9" width="1512.8" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2639703955-line-37">
+    <rect x="0" y="904.3" width="1512.8" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2639703955-line-38">
+    <rect x="0" y="928.7" width="1512.8" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2639703955-line-39">
+    <rect x="0" y="953.1" width="1512.8" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2639703955-line-40">
+    <rect x="0" y="977.5" width="1512.8" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2639703955-line-41">
+    <rect x="0" y="1001.9" width="1512.8" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2639703955-line-42">
+    <rect x="0" y="1026.3" width="1512.8" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2639703955-line-43">
+    <rect x="0" y="1050.7" width="1512.8" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2639703955-line-44">
+    <rect x="0" y="1075.1" width="1512.8" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2639703955-line-45">
+    <rect x="0" y="1099.5" width="1512.8" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2639703955-line-46">
+    <rect x="0" y="1123.9" width="1512.8" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2639703955-line-47">
+    <rect x="0" y="1148.3" width="1512.8" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2639703955-line-48">
+    <rect x="0" y="1172.7" width="1512.8" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2639703955-line-49">
+    <rect x="0" y="1197.1" width="1512.8" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2639703955-line-50">
+    <rect x="0" y="1221.5" width="1512.8" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2639703955-line-51">
+    <rect x="0" y="1245.9" width="1512.8" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2639703955-line-52">
+    <rect x="0" y="1270.3" width="1512.8" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2639703955-line-53">
+    <rect x="0" y="1294.7" width="1512.8" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2639703955-line-54">
+    <rect x="0" y="1319.1" width="1512.8" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2639703955-line-55">
+    <rect x="0" y="1343.5" width="1512.8" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2639703955-line-56">
+    <rect x="0" y="1367.9" width="1512.8" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2639703955-line-57">
+    <rect x="0" y="1392.3" width="1512.8" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2639703955-line-58">
+    <rect x="0" y="1416.7" width="1512.8" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2639703955-line-59">
+    <rect x="0" y="1441.1" width="1512.8" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2639703955-line-60">
+    <rect x="0" y="1465.5" width="1512.8" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2639703955-line-61">
+    <rect x="0" y="1489.9" width="1512.8" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2639703955-line-62">
+    <rect x="0" y="1514.3" width="1512.8" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2639703955-line-63">
+    <rect x="0" y="1538.7" width="1512.8" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2639703955-line-64">
+    <rect x="0" y="1563.1" width="1512.8" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2639703955-line-65">
+    <rect x="0" y="1587.5" width="1512.8" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2639703955-line-66">
+    <rect x="0" y="1611.9" width="1512.8" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2639703955-line-67">
+    <rect x="0" y="1636.3" width="1512.8" height="24.65"/>
+            </clipPath>
+    </defs>
+
+    <rect fill="#0d1117" stroke="rgba(255,255,255,0.35)" stroke-width="1" x="1" y="1" width="1529" height="1731.6" rx="8"/><text class="terminal-2639703955-title" fill="#e2e8f0" text-anchor="middle" x="764" y="27">update-all&#160;—&#160;System&#160;Packages,&#160;Homebrew,&#160;uv&#160;&amp;&#160;pipx</text>
+            <g transform="translate(26,22)">
+            <circle cx="0" cy="0" r="7" fill="#ff5f57"/>
+            <circle cx="22" cy="0" r="7" fill="#febc2e"/>
+            <circle cx="44" cy="0" r="7" fill="#28c840"/>
+            </g>
+        
+    <g transform="translate(9, 41)" clip-path="url(#terminal-2639703955-clip-terminal)">
+    
+    <g class="terminal-2639703955-matrix">
+    <text class="terminal-2639703955-r1" x="0" y="20" textLength="219.6" clip-path="url(#terminal-2639703955-line-0)">┏━┓╻&#160;╻┏━┓╺┳╸┏━╸┏┳┓</text><text class="terminal-2639703955-r2" x="1512.8" y="20" textLength="12.2" clip-path="url(#terminal-2639703955-line-0)">
+</text><text class="terminal-2639703955-r1" x="0" y="44.4" textLength="219.6" clip-path="url(#terminal-2639703955-line-1)">┗━┓┗┳┛┗━┓&#160;┃&#160;┣╸&#160;┃┃┃</text><text class="terminal-2639703955-r2" x="1512.8" y="44.4" textLength="12.2" clip-path="url(#terminal-2639703955-line-1)">
+</text><text class="terminal-2639703955-r1" x="0" y="68.8" textLength="219.6" clip-path="url(#terminal-2639703955-line-2)">┗━┛&#160;╹&#160;┗━┛&#160;╹&#160;┗━╸╹&#160;╹</text><text class="terminal-2639703955-r2" x="1512.8" y="68.8" textLength="12.2" clip-path="url(#terminal-2639703955-line-2)">
+</text><text class="terminal-2639703955-r2" x="1512.8" y="93.2" textLength="12.2" clip-path="url(#terminal-2639703955-line-3)">
+</text><text class="terminal-2639703955-r2" x="1512.8" y="117.6" textLength="12.2" clip-path="url(#terminal-2639703955-line-4)">
+</text><text class="terminal-2639703955-r3" x="0" y="142" textLength="61" clip-path="url(#terminal-2639703955-line-5)">╾────</text><text class="terminal-2639703955-r4" x="73.2" y="142" textLength="122" clip-path="url(#terminal-2639703955-line-5)">DPKG&#160;AUDIT</text><text class="terminal-2639703955-r3" x="207.4" y="142" textLength="61" clip-path="url(#terminal-2639703955-line-5)">────╼</text><text class="terminal-2639703955-r2" x="1512.8" y="142" textLength="12.2" clip-path="url(#terminal-2639703955-line-5)">
+</text><text class="terminal-2639703955-r2" x="1512.8" y="166.4" textLength="12.2" clip-path="url(#terminal-2639703955-line-6)">
+</text><text class="terminal-2639703955-r4" x="36.6" y="190.8" textLength="146.4" clip-path="url(#terminal-2639703955-line-7)">▌&#160;DPKG&#160;AUDIT</text><text class="terminal-2639703955-r2" x="1512.8" y="190.8" textLength="12.2" clip-path="url(#terminal-2639703955-line-7)">
+</text><text class="terminal-2639703955-r5" x="36.6" y="215.2" textLength="183" clip-path="url(#terminal-2639703955-line-8)">version&#160;before&#160;</text><text class="terminal-2639703955-r6" x="231.8" y="215.2" textLength="780.8" clip-path="url(#terminal-2639703955-line-8)">Debian&#160;&#x27;dpkg&#x27;&#160;package&#160;management&#160;program&#160;version&#160;1.23.7&#160;(amd64).</text><text class="terminal-2639703955-r2" x="1512.8" y="215.2" textLength="12.2" clip-path="url(#terminal-2639703955-line-8)">
+</text><text class="terminal-2639703955-r7" x="36.6" y="239.6" textLength="183" clip-path="url(#terminal-2639703955-line-9)">purpose&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-2639703955-r7" x="231.8" y="239.6" textLength="1049.2" clip-path="url(#terminal-2639703955-line-9)">Debian&#160;package&#160;database&#160;integrity&#160;check;&#160;catches&#160;interrupted&#160;installs&#160;before&#160;apt&#160;runs.</text><text class="terminal-2639703955-r2" x="1512.8" y="239.6" textLength="12.2" clip-path="url(#terminal-2639703955-line-9)">
+</text><text class="terminal-2639703955-r2" x="1512.8" y="264" textLength="12.2" clip-path="url(#terminal-2639703955-line-10)">
+</text><text class="terminal-2639703955-r8" x="0" y="288.4" textLength="12.2" clip-path="url(#terminal-2639703955-line-11)">$</text><text class="terminal-2639703955-r2" x="12.2" y="288.4" textLength="219.6" clip-path="url(#terminal-2639703955-line-11)">&#160;sudo&#160;dpkg&#160;--audit</text><text class="terminal-2639703955-r2" x="1512.8" y="288.4" textLength="12.2" clip-path="url(#terminal-2639703955-line-11)">
+</text><text class="terminal-2639703955-r8" x="36.6" y="312.8" textLength="183" clip-path="url(#terminal-2639703955-line-12)">result&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-2639703955-r9" x="231.8" y="312.8" textLength="24.4" clip-path="url(#terminal-2639703955-line-12)">OK</text><text class="terminal-2639703955-r2" x="1512.8" y="312.8" textLength="12.2" clip-path="url(#terminal-2639703955-line-12)">
+</text><text class="terminal-2639703955-r8" x="36.6" y="337.2" textLength="183" clip-path="url(#terminal-2639703955-line-13)">note&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-2639703955-r10" x="231.8" y="337.2" textLength="378.2" clip-path="url(#terminal-2639703955-line-13)">dry-run:&#160;dpkg&#160;state&#160;not&#160;changed</text><text class="terminal-2639703955-r2" x="1512.8" y="337.2" textLength="12.2" clip-path="url(#terminal-2639703955-line-13)">
+</text><text class="terminal-2639703955-r2" x="1512.8" y="361.6" textLength="12.2" clip-path="url(#terminal-2639703955-line-14)">
+</text><text class="terminal-2639703955-r3" x="0" y="386" textLength="61" clip-path="url(#terminal-2639703955-line-15)">╾────</text><text class="terminal-2639703955-r4" x="73.2" y="386" textLength="122" clip-path="url(#terminal-2639703955-line-15)">APT&#160;UPDATE</text><text class="terminal-2639703955-r3" x="207.4" y="386" textLength="61" clip-path="url(#terminal-2639703955-line-15)">────╼</text><text class="terminal-2639703955-r2" x="1512.8" y="386" textLength="12.2" clip-path="url(#terminal-2639703955-line-15)">
+</text><text class="terminal-2639703955-r2" x="1512.8" y="410.4" textLength="12.2" clip-path="url(#terminal-2639703955-line-16)">
+</text><text class="terminal-2639703955-r4" x="36.6" y="434.8" textLength="231.8" clip-path="url(#terminal-2639703955-line-17)">▌&#160;APT&#160;PACKAGE&#160;INDEX</text><text class="terminal-2639703955-r2" x="1512.8" y="434.8" textLength="12.2" clip-path="url(#terminal-2639703955-line-17)">
+</text><text class="terminal-2639703955-r5" x="36.6" y="459.2" textLength="183" clip-path="url(#terminal-2639703955-line-18)">version&#160;before&#160;</text><text class="terminal-2639703955-r6" x="231.8" y="459.2" textLength="207.4" clip-path="url(#terminal-2639703955-line-18)">apt&#160;3.2.2&#160;(amd64)</text><text class="terminal-2639703955-r2" x="1512.8" y="459.2" textLength="12.2" clip-path="url(#terminal-2639703955-line-18)">
+</text><text class="terminal-2639703955-r7" x="36.6" y="483.6" textLength="183" clip-path="url(#terminal-2639703955-line-19)">purpose&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-2639703955-r7" x="231.8" y="483.6" textLength="939.4" clip-path="url(#terminal-2639703955-line-19)">Ubuntu/Debian&#160;system&#160;package&#160;manager;&#160;updates&#160;OS&#160;packages&#160;and&#160;security&#160;fixes.</text><text class="terminal-2639703955-r2" x="1512.8" y="483.6" textLength="12.2" clip-path="url(#terminal-2639703955-line-19)">
+</text><text class="terminal-2639703955-r2" x="1512.8" y="508" textLength="12.2" clip-path="url(#terminal-2639703955-line-20)">
+</text><text class="terminal-2639703955-r11" x="0" y="532.4" textLength="12.2" clip-path="url(#terminal-2639703955-line-21)">$</text><text class="terminal-2639703955-r2" x="24.4" y="532.4" textLength="1244.4" clip-path="url(#terminal-2639703955-line-21)">sudo&#160;env&#160;DEBIAN_FRONTEND=noninteractive&#160;NEEDRESTART_MODE=l&#160;apt-get&#160;-o&#160;DPkg::Lock::Timeout=60&#160;update&#160;-y</text><text class="terminal-2639703955-r2" x="1512.8" y="532.4" textLength="12.2" clip-path="url(#terminal-2639703955-line-21)">
+</text><text class="terminal-2639703955-r8" x="36.6" y="556.8" textLength="183" clip-path="url(#terminal-2639703955-line-22)">result&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-2639703955-r9" x="231.8" y="556.8" textLength="24.4" clip-path="url(#terminal-2639703955-line-22)">OK</text><text class="terminal-2639703955-r2" x="1512.8" y="556.8" textLength="12.2" clip-path="url(#terminal-2639703955-line-22)">
+</text><text class="terminal-2639703955-r2" x="1512.8" y="581.2" textLength="12.2" clip-path="url(#terminal-2639703955-line-23)">
+</text><text class="terminal-2639703955-r3" x="0" y="605.6" textLength="61" clip-path="url(#terminal-2639703955-line-24)">╾────</text><text class="terminal-2639703955-r4" x="73.2" y="605.6" textLength="134.2" clip-path="url(#terminal-2639703955-line-24)">APT&#160;UPGRADE</text><text class="terminal-2639703955-r3" x="219.6" y="605.6" textLength="61" clip-path="url(#terminal-2639703955-line-24)">────╼</text><text class="terminal-2639703955-r2" x="1512.8" y="605.6" textLength="12.2" clip-path="url(#terminal-2639703955-line-24)">
+</text><text class="terminal-2639703955-r2" x="1512.8" y="630" textLength="12.2" clip-path="url(#terminal-2639703955-line-25)">
+</text><text class="terminal-2639703955-r4" x="36.6" y="654.4" textLength="256.2" clip-path="url(#terminal-2639703955-line-26)">▌&#160;APT&#160;PACKAGE&#160;UPGRADE</text><text class="terminal-2639703955-r2" x="1512.8" y="654.4" textLength="12.2" clip-path="url(#terminal-2639703955-line-26)">
+</text><text class="terminal-2639703955-r5" x="36.6" y="678.8" textLength="183" clip-path="url(#terminal-2639703955-line-27)">version&#160;before&#160;</text><text class="terminal-2639703955-r6" x="231.8" y="678.8" textLength="146.4" clip-path="url(#terminal-2639703955-line-27)">7&#160;upgradable</text><text class="terminal-2639703955-r2" x="1512.8" y="678.8" textLength="12.2" clip-path="url(#terminal-2639703955-line-27)">
+</text><text class="terminal-2639703955-r7" x="36.6" y="703.2" textLength="183" clip-path="url(#terminal-2639703955-line-28)">purpose&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-2639703955-r7" x="231.8" y="703.2" textLength="939.4" clip-path="url(#terminal-2639703955-line-28)">Ubuntu/Debian&#160;system&#160;package&#160;manager;&#160;updates&#160;OS&#160;packages&#160;and&#160;security&#160;fixes.</text><text class="terminal-2639703955-r2" x="1512.8" y="703.2" textLength="12.2" clip-path="url(#terminal-2639703955-line-28)">
+</text><text class="terminal-2639703955-r2" x="1512.8" y="727.6" textLength="12.2" clip-path="url(#terminal-2639703955-line-29)">
+</text><text class="terminal-2639703955-r8" x="36.6" y="752" textLength="183" clip-path="url(#terminal-2639703955-line-30)">pending&#160;updates</text><text class="terminal-2639703955-r1" x="231.8" y="752" textLength="256.2" clip-path="url(#terminal-2639703955-line-30)">apt&#160;list&#160;--upgradable</text><text class="terminal-2639703955-r2" x="1512.8" y="752" textLength="12.2" clip-path="url(#terminal-2639703955-line-30)">
+</text><text class="terminal-2639703955-r12" x="73.2" y="776.4" textLength="366" clip-path="url(#terminal-2639703955-line-31)">linux-generic-hwe-26.04&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-2639703955-r6" x="451.4" y="776.4" textLength="134.2" clip-path="url(#terminal-2639703955-line-31)">7.0.0-48.48</text><text class="terminal-2639703955-r3" x="597.8" y="776.4" textLength="24.4" clip-path="url(#terminal-2639703955-line-31)">-&gt;</text><text class="terminal-2639703955-r13" x="634.4" y="776.4" textLength="134.2" clip-path="url(#terminal-2639703955-line-31)">7.0.0-56.56</text><text class="terminal-2639703955-r2" x="1512.8" y="776.4" textLength="12.2" clip-path="url(#terminal-2639703955-line-31)">
+</text><text class="terminal-2639703955-r14" x="73.2" y="800.8" textLength="366" clip-path="url(#terminal-2639703955-line-32)">linux-generic&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-2639703955-r6" x="451.4" y="800.8" textLength="134.2" clip-path="url(#terminal-2639703955-line-32)">7.0.0-48.48</text><text class="terminal-2639703955-r3" x="597.8" y="800.8" textLength="24.4" clip-path="url(#terminal-2639703955-line-32)">-&gt;</text><text class="terminal-2639703955-r13" x="634.4" y="800.8" textLength="134.2" clip-path="url(#terminal-2639703955-line-32)">7.0.0-56.56</text><text class="terminal-2639703955-r2" x="1512.8" y="800.8" textLength="12.2" clip-path="url(#terminal-2639703955-line-32)">
+</text><text class="terminal-2639703955-r15" x="73.2" y="825.2" textLength="378.2" clip-path="url(#terminal-2639703955-line-33)">linux-headers-generic-hwe-26.04</text><text class="terminal-2639703955-r6" x="463.6" y="825.2" textLength="134.2" clip-path="url(#terminal-2639703955-line-33)">7.0.0-48.48</text><text class="terminal-2639703955-r3" x="610" y="825.2" textLength="24.4" clip-path="url(#terminal-2639703955-line-33)">-&gt;</text><text class="terminal-2639703955-r13" x="646.6" y="825.2" textLength="134.2" clip-path="url(#terminal-2639703955-line-33)">7.0.0-56.56</text><text class="terminal-2639703955-r2" x="1512.8" y="825.2" textLength="12.2" clip-path="url(#terminal-2639703955-line-33)">
+</text><text class="terminal-2639703955-r12" x="73.2" y="849.6" textLength="366" clip-path="url(#terminal-2639703955-line-34)">linux-headers-generic&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-2639703955-r6" x="451.4" y="849.6" textLength="134.2" clip-path="url(#terminal-2639703955-line-34)">7.0.0-48.48</text><text class="terminal-2639703955-r3" x="597.8" y="849.6" textLength="24.4" clip-path="url(#terminal-2639703955-line-34)">-&gt;</text><text class="terminal-2639703955-r13" x="634.4" y="849.6" textLength="134.2" clip-path="url(#terminal-2639703955-line-34)">7.0.0-56.56</text><text class="terminal-2639703955-r2" x="1512.8" y="849.6" textLength="12.2" clip-path="url(#terminal-2639703955-line-34)">
+</text><text class="terminal-2639703955-r7" x="73.2" y="874" textLength="366" clip-path="url(#terminal-2639703955-line-35)">linux-image-generic-hwe-26.04&#160;</text><text class="terminal-2639703955-r6" x="451.4" y="874" textLength="134.2" clip-path="url(#terminal-2639703955-line-35)">7.0.0-48.48</text><text class="terminal-2639703955-r3" x="597.8" y="874" textLength="24.4" clip-path="url(#terminal-2639703955-line-35)">-&gt;</text><text class="terminal-2639703955-r13" x="634.4" y="874" textLength="134.2" clip-path="url(#terminal-2639703955-line-35)">7.0.0-56.56</text><text class="terminal-2639703955-r2" x="1512.8" y="874" textLength="12.2" clip-path="url(#terminal-2639703955-line-35)">
+</text><text class="terminal-2639703955-r14" x="73.2" y="898.4" textLength="366" clip-path="url(#terminal-2639703955-line-36)">linux-image-generic&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-2639703955-r6" x="451.4" y="898.4" textLength="134.2" clip-path="url(#terminal-2639703955-line-36)">7.0.0-48.48</text><text class="terminal-2639703955-r3" x="597.8" y="898.4" textLength="24.4" clip-path="url(#terminal-2639703955-line-36)">-&gt;</text><text class="terminal-2639703955-r13" x="634.4" y="898.4" textLength="134.2" clip-path="url(#terminal-2639703955-line-36)">7.0.0-56.56</text><text class="terminal-2639703955-r2" x="1512.8" y="898.4" textLength="12.2" clip-path="url(#terminal-2639703955-line-36)">
+</text><text class="terminal-2639703955-r14" x="73.2" y="922.8" textLength="512.4" clip-path="url(#terminal-2639703955-line-37)">linux-modules-nvidia-580-generic-hwe-26.04</text><text class="terminal-2639703955-r6" x="597.8" y="922.8" textLength="134.2" clip-path="url(#terminal-2639703955-line-37)">7.0.0-48.48</text><text class="terminal-2639703955-r3" x="744.2" y="922.8" textLength="24.4" clip-path="url(#terminal-2639703955-line-37)">-&gt;</text><text class="terminal-2639703955-r13" x="780.8" y="922.8" textLength="134.2" clip-path="url(#terminal-2639703955-line-37)">7.0.0-56.56</text><text class="terminal-2639703955-r2" x="1512.8" y="922.8" textLength="12.2" clip-path="url(#terminal-2639703955-line-37)">
+</text><text class="terminal-2639703955-r2" x="1512.8" y="947.2" textLength="12.2" clip-path="url(#terminal-2639703955-line-38)">
+</text><text class="terminal-2639703955-r11" x="0" y="971.6" textLength="12.2" clip-path="url(#terminal-2639703955-line-39)">$</text><text class="terminal-2639703955-r2" x="24.4" y="971.6" textLength="1256.6" clip-path="url(#terminal-2639703955-line-39)">sudo&#160;env&#160;DEBIAN_FRONTEND=noninteractive&#160;NEEDRESTART_MODE=l&#160;apt-get&#160;-o&#160;DPkg::Lock::Timeout=60&#160;upgrade&#160;-y</text><text class="terminal-2639703955-r2" x="1512.8" y="971.6" textLength="12.2" clip-path="url(#terminal-2639703955-line-39)">
+</text><text class="terminal-2639703955-r8" x="36.6" y="996" textLength="183" clip-path="url(#terminal-2639703955-line-40)">result&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-2639703955-r16" x="231.8" y="996" textLength="109.8" clip-path="url(#terminal-2639703955-line-40)">UNCHANGED</text><text class="terminal-2639703955-r2" x="1512.8" y="996" textLength="12.2" clip-path="url(#terminal-2639703955-line-40)">
+</text><text class="terminal-2639703955-r8" x="36.6" y="1020.4" textLength="183" clip-path="url(#terminal-2639703955-line-41)">version&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-2639703955-r5" x="231.8" y="1020.4" textLength="73.2" clip-path="url(#terminal-2639703955-line-41)">before</text><text class="terminal-2639703955-r6" x="317.2" y="1020.4" textLength="146.4" clip-path="url(#terminal-2639703955-line-41)">7&#160;upgradable</text><text class="terminal-2639703955-r2" x="1512.8" y="1020.4" textLength="12.2" clip-path="url(#terminal-2639703955-line-41)">
+</text><text class="terminal-2639703955-r5" x="231.8" y="1044.8" textLength="73.2" clip-path="url(#terminal-2639703955-line-42)">after&#160;</text><text class="terminal-2639703955-r6" x="317.2" y="1044.8" textLength="146.4" clip-path="url(#terminal-2639703955-line-42)">7&#160;upgradable</text><text class="terminal-2639703955-r2" x="1512.8" y="1044.8" textLength="12.2" clip-path="url(#terminal-2639703955-line-42)">
+</text><text class="terminal-2639703955-r2" x="1512.8" y="1069.2" textLength="12.2" clip-path="url(#terminal-2639703955-line-43)">
+</text><text class="terminal-2639703955-r3" x="0" y="1093.6" textLength="61" clip-path="url(#terminal-2639703955-line-44)">╾────</text><text class="terminal-2639703955-r4" x="73.2" y="1093.6" textLength="256.2" clip-path="url(#terminal-2639703955-line-44)">BREW&#160;UPDATE&#160;+&#160;UPGRADE</text><text class="terminal-2639703955-r3" x="341.6" y="1093.6" textLength="61" clip-path="url(#terminal-2639703955-line-44)">────╼</text><text class="terminal-2639703955-r2" x="1512.8" y="1093.6" textLength="12.2" clip-path="url(#terminal-2639703955-line-44)">
+</text><text class="terminal-2639703955-r2" x="1512.8" y="1118" textLength="12.2" clip-path="url(#terminal-2639703955-line-45)">
+</text><text class="terminal-2639703955-r4" x="36.6" y="1142.4" textLength="231.8" clip-path="url(#terminal-2639703955-line-46)">▌&#160;HOMEBREW&#160;FORMULAE</text><text class="terminal-2639703955-r2" x="1512.8" y="1142.4" textLength="12.2" clip-path="url(#terminal-2639703955-line-46)">
+</text><text class="terminal-2639703955-r5" x="36.6" y="1166.8" textLength="183" clip-path="url(#terminal-2639703955-line-47)">version&#160;before&#160;</text><text class="terminal-2639703955-r6" x="231.8" y="1166.8" textLength="183" clip-path="url(#terminal-2639703955-line-47)">Homebrew&#160;7.0.22</text><text class="terminal-2639703955-r2" x="1512.8" y="1166.8" textLength="12.2" clip-path="url(#terminal-2639703955-line-47)">
+</text><text class="terminal-2639703955-r8" x="36.6" y="1191.2" textLength="183" clip-path="url(#terminal-2639703955-line-48)">path&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-2639703955-r14" x="231.8" y="1191.2" textLength="427" clip-path="url(#terminal-2639703955-line-48)">/home/linuxbrew/.linuxbrew/bin/brew</text><text class="terminal-2639703955-r2" x="1512.8" y="1191.2" textLength="12.2" clip-path="url(#terminal-2639703955-line-48)">
+</text><text class="terminal-2639703955-r7" x="36.6" y="1215.6" textLength="183" clip-path="url(#terminal-2639703955-line-49)">purpose&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-2639703955-r7" x="231.8" y="1215.6" textLength="854" clip-path="url(#terminal-2639703955-line-49)">Homebrew&#160;package&#160;manager&#160;for&#160;Linux/macOS&#160;developer&#160;tools&#160;and&#160;formulae.</text><text class="terminal-2639703955-r2" x="1512.8" y="1215.6" textLength="12.2" clip-path="url(#terminal-2639703955-line-49)">
+</text><text class="terminal-2639703955-r2" x="1512.8" y="1240" textLength="12.2" clip-path="url(#terminal-2639703955-line-50)">
+</text><text class="terminal-2639703955-r3" x="0" y="1264.4" textLength="61" clip-path="url(#terminal-2639703955-line-51)">╾────</text><text class="terminal-2639703955-r4" x="73.2" y="1264.4" textLength="183" clip-path="url(#terminal-2639703955-line-51)">UV&#160;TOOL&#160;UPGRADE</text><text class="terminal-2639703955-r3" x="268.4" y="1264.4" textLength="61" clip-path="url(#terminal-2639703955-line-51)">────╼</text><text class="terminal-2639703955-r2" x="1512.8" y="1264.4" textLength="12.2" clip-path="url(#terminal-2639703955-line-51)">
+</text><text class="terminal-2639703955-r2" x="1512.8" y="1288.8" textLength="12.2" clip-path="url(#terminal-2639703955-line-52)">
+</text><text class="terminal-2639703955-r4" x="36.6" y="1313.2" textLength="244" clip-path="url(#terminal-2639703955-line-53)">▌&#160;UV-INSTALLED&#160;TOOLS</text><text class="terminal-2639703955-r2" x="1512.8" y="1313.2" textLength="12.2" clip-path="url(#terminal-2639703955-line-53)">
+</text><text class="terminal-2639703955-r5" x="36.6" y="1337.6" textLength="183" clip-path="url(#terminal-2639703955-line-54)">version&#160;before&#160;</text><text class="terminal-2639703955-r6" x="231.8" y="1337.6" textLength="683.2" clip-path="url(#terminal-2639703955-line-54)">uv&#160;0.14.0&#160;(Homebrew&#160;2026-12-17&#160;x86_64-unknown-linux-gnu)</text><text class="terminal-2639703955-r2" x="1512.8" y="1337.6" textLength="12.2" clip-path="url(#terminal-2639703955-line-54)">
+</text><text class="terminal-2639703955-r8" x="36.6" y="1362" textLength="183" clip-path="url(#terminal-2639703955-line-55)">path&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-2639703955-r14" x="231.8" y="1362" textLength="402.6" clip-path="url(#terminal-2639703955-line-55)">/home/linuxbrew/.linuxbrew/bin/uv</text><text class="terminal-2639703955-r2" x="1512.8" y="1362" textLength="12.2" clip-path="url(#terminal-2639703955-line-55)">
+</text><text class="terminal-2639703955-r7" x="36.6" y="1386.4" textLength="183" clip-path="url(#terminal-2639703955-line-56)">purpose&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-2639703955-r7" x="231.8" y="1386.4" textLength="1000.4" clip-path="url(#terminal-2639703955-line-56)">Fast&#160;Python&#160;package&#160;and&#160;tool&#160;manager;&#160;upgraded&#160;by&#160;its&#160;owning&#160;package&#160;manager&#160;here.</text><text class="terminal-2639703955-r2" x="1512.8" y="1386.4" textLength="12.2" clip-path="url(#terminal-2639703955-line-56)">
+</text><text class="terminal-2639703955-r2" x="1512.8" y="1410.8" textLength="12.2" clip-path="url(#terminal-2639703955-line-57)">
+</text><text class="terminal-2639703955-r8" x="0" y="1435.2" textLength="12.2" clip-path="url(#terminal-2639703955-line-58)">$</text><text class="terminal-2639703955-r2" x="12.2" y="1435.2" textLength="268.4" clip-path="url(#terminal-2639703955-line-58)">&#160;uv&#160;tool&#160;upgrade&#160;--all</text><text class="terminal-2639703955-r2" x="1512.8" y="1435.2" textLength="12.2" clip-path="url(#terminal-2639703955-line-58)">
+</text><text class="terminal-2639703955-r8" x="36.6" y="1459.6" textLength="183" clip-path="url(#terminal-2639703955-line-59)">result&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-2639703955-r9" x="231.8" y="1459.6" textLength="24.4" clip-path="url(#terminal-2639703955-line-59)">OK</text><text class="terminal-2639703955-r2" x="1512.8" y="1459.6" textLength="12.2" clip-path="url(#terminal-2639703955-line-59)">
+</text><text class="terminal-2639703955-r2" x="1512.8" y="1484" textLength="12.2" clip-path="url(#terminal-2639703955-line-60)">
+</text><text class="terminal-2639703955-r3" x="0" y="1508.4" textLength="61" clip-path="url(#terminal-2639703955-line-61)">╾────</text><text class="terminal-2639703955-r4" x="73.2" y="1508.4" textLength="195.2" clip-path="url(#terminal-2639703955-line-61)">PIPX&#160;UPGRADE-ALL</text><text class="terminal-2639703955-r3" x="280.6" y="1508.4" textLength="61" clip-path="url(#terminal-2639703955-line-61)">────╼</text><text class="terminal-2639703955-r2" x="1512.8" y="1508.4" textLength="12.2" clip-path="url(#terminal-2639703955-line-61)">
+</text><text class="terminal-2639703955-r2" x="1512.8" y="1532.8" textLength="12.2" clip-path="url(#terminal-2639703955-line-62)">
+</text><text class="terminal-2639703955-r4" x="36.6" y="1557.2" textLength="219.6" clip-path="url(#terminal-2639703955-line-63)">▌&#160;PIPX&#160;PYTHON&#160;CLIS</text><text class="terminal-2639703955-r2" x="1512.8" y="1557.2" textLength="12.2" clip-path="url(#terminal-2639703955-line-63)">
+</text><text class="terminal-2639703955-r5" x="36.6" y="1581.6" textLength="183" clip-path="url(#terminal-2639703955-line-64)">version&#160;before&#160;</text><text class="terminal-2639703955-r6" x="231.8" y="1581.6" textLength="73.2" clip-path="url(#terminal-2639703955-line-64)">1.22.0</text><text class="terminal-2639703955-r2" x="1512.8" y="1581.6" textLength="12.2" clip-path="url(#terminal-2639703955-line-64)">
+</text><text class="terminal-2639703955-r8" x="36.6" y="1606" textLength="183" clip-path="url(#terminal-2639703955-line-65)">path&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-2639703955-r14" x="231.8" y="1606" textLength="427" clip-path="url(#terminal-2639703955-line-65)">/home/linuxbrew/.linuxbrew/bin/pipx</text><text class="terminal-2639703955-r2" x="1512.8" y="1606" textLength="12.2" clip-path="url(#terminal-2639703955-line-65)">
+</text><text class="terminal-2639703955-r7" x="36.6" y="1630.4" textLength="183" clip-path="url(#terminal-2639703955-line-66)">purpose&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-2639703955-r7" x="231.8" y="1630.4" textLength="671" clip-path="url(#terminal-2639703955-line-66)">Installs&#160;and&#160;upgrades&#160;isolated&#160;Python&#160;CLI&#160;applications.</text><text class="terminal-2639703955-r2" x="1512.8" y="1630.4" textLength="12.2" clip-path="url(#terminal-2639703955-line-66)">
+</text><text class="terminal-2639703955-r2" x="1512.8" y="1654.8" textLength="12.2" clip-path="url(#terminal-2639703955-line-67)">
+</text><text class="terminal-2639703955-r8" x="0" y="1679.2" textLength="12.2" clip-path="url(#terminal-2639703955-line-68)">$</text><text class="terminal-2639703955-r2" x="12.2" y="1679.2" textLength="878.4" clip-path="url(#terminal-2639703955-line-68)">&#160;env&#160;PIP_NO_INPUT=1&#160;pipx&#160;upgrade-all&#160;--skip&#160;hermes&#160;hermes-agent&#160;openclaw</text><text class="terminal-2639703955-r2" x="1512.8" y="1679.2" textLength="12.2" clip-path="url(#terminal-2639703955-line-68)">
+</text>
+    </g>
+    </g>
+</svg>

@@ -517,7 +517,7 @@ collect_optional_choices() {
     printf '   %bAll (-a/--all):%b safe cleanup choices auto-approved with zero interactive prompts.\n' "$C_OK" "$C_RESET"
     printf '   Firmware stays strictly opt-in via --firmware so hardware is never flashed unexpectedly.\n\n'
   elif [ "$nonint" = 1 ]; then
-    printf '   %bNon-interactive:%b optional cleanup and firmware choices default to no.\n\n' "$C_HEADER" "$C_RESET"
+    printf '   %bNon-interactive:%b full cleanup and firmware choices default to no.\n\n' "$C_HEADER" "$C_RESET"
   else
     printf '   %bAnswer the optional risky or cleanup questions now.%b\n' "$C_HEADER" "$C_RESET"
     printf '   Type %ba%b or %ball%b once to answer yes to every remaining optional question in this run.\n' "$C_CMD" "$C_RESET" "$C_CMD" "$C_RESET"
@@ -569,6 +569,14 @@ collect_optional_choices() {
     fi
   fi
 
+  if [ "${_ua_no_cleanup:-0}" = 1 ]; then
+    printf '   %bCleanup disabled by --no-cleanup.%b\n' "$C_TIP" "$C_RESET"
+    recompute_needs_sudo
+    return 0
+  fi
+  if [ "$cli_all" = 0 ] && [ "$UPDATE_ALL_DRY_RUN" = 0 ]; then
+    printf '   %bRoutine cleanup%b prunes stale apt, npm, and uv caches automatically. Use --no-cleanup to skip.\n' "$C_LABEL" "$C_RESET"
+  fi
   if [ "$_ua_has_apt" = 1 ] || [ "$_ua_has_dnf" = 1 ] || [ "$_ua_has_pacman" = 1 ] || [ "$_ua_has_zypper" = 1 ] || [ "$_ua_has_apk" = 1 ] || [ "$_ua_has_xbps" = 1 ]; then
     if declare -F cleanup_question >/dev/null 2>&1; then
       if [ "$UPDATE_ALL_DRY_RUN" = 1 ]; then cleanup_question preview
@@ -581,7 +589,7 @@ collect_optional_choices() {
     elif [ "$cli_all" = 1 ]; then
       _ua_apt_cleanup_choice="yes"
       printf '%bALL%b %s package cleanup -> yes\n' "$C_OK" "$C_RESET" "$_ua_sys_pkg_mgr"
-    elif ask_optional_choice "Run ${_ua_sys_pkg_mgr} cleanup at the end? This can purge unneeded packages and clear package caches."; then
+    elif ask_optional_choice "Also run full ${_ua_sys_pkg_mgr} cleanup? This can purge unneeded packages and clear package caches."; then
       _ua_apt_cleanup_choice="yes"
     else
       _ua_apt_cleanup_choice="no"
@@ -601,7 +609,7 @@ collect_optional_choices() {
   elif [ "$cli_all" = 1 ]; then
     _ua_workstation_cleanup_choice="yes"
     printf '%bALL%b workstation cache cleanup -> yes\n' "$C_OK" "$C_RESET"
-  elif ask_optional_choice "Run workstation cache cleanup at the end? This removes rebuildable caches and old update leftovers."; then
+  elif ask_optional_choice "Also run full workstation cleanup? This clears caches, disabled snap revisions and old logs."; then
     _ua_workstation_cleanup_choice="yes"
   else
     _ua_workstation_cleanup_choice="no"

@@ -705,13 +705,53 @@ if XDG_STATE_HOME="$tmpdir/report-state" bash --noprofile --norc -c '
   track "pipx upgrade-all" 1 >/dev/null
   save_run_report || exit 1
   UPDATE_ALL_DRY_RUN=1 save_run_report || exit 1
-  grep -Fq "pipx upgrade-all | exit 1" "$_ua_last_run_path" &&
+  summary_out="$(show_run_report)" || exit 1
+  grep -Fq "Saved private AI handoff (1 failed, 2 warnings, 1 safety findings)" <<<"$summary_out" &&
+    ! grep -Fq "Local diagnostic data." <<<"$summary_out" &&
+    grep -Fq "pipx upgrade-all | exit 1" "$_ua_last_run_path" &&
     grep -Fq "invalid python interpreter" "$_ua_last_run_path" &&
     grep -Fq "review this finding" "$_ua_last_run_path" &&
     ! grep -Fq "private-value" "$_ua_last_run_path" &&
     [ "$(stat -c %a "$_ua_last_run_path" 2>/dev/null || stat -f %Lp "$_ua_last_run_path")" = 600 ]
 ' _ "$ROOT_DIR"; then pass
-else fail "last-run report must retain failures and findings, redact secrets and survive dry runs"; fi
+else fail "last-run report must retain failures and findings, redact secrets, summarize without dumping raw file, and survive dry runs"; fi
+
+# --no-cleanup must skip cleanup cleanly without printing full cleanup prompts or commands
+no_cleanup_out="$("$UPDATE_ALL" --dry-run --no-cleanup --no-anim --no-color 2>&1)"
+no_cleanup_rc=$?
+assert_eq "$no_cleanup_rc" "0" "--dry-run --no-cleanup must exit 0"
+assert_contains "$no_cleanup_out" "disabled by --no-cleanup" "--no-cleanup must explain cleanup is disabled"
+assert_not_contains "$no_cleanup_out" "APT CLEANUP?" "--no-cleanup must not display APT CLEANUP? prompt"
+assert_not_contains "$no_cleanup_out" "npm cache verify" "--no-cleanup must not run or preview npm cache verify"
+
+# Routine stale cleanup must preview (not execute) in dry-run and run when full cleanup is declined in live mode
+# shellcheck disable=SC2016 # The child shell expands the fixture arguments.
+if bash --noprofile --norc -c '
+  source "$1/lib/colors_and_glyphs.sh"
+  source "$1/lib/cleanup.sh"
+  color_init
+  mkdir -p "$2/bin"
+  cat >"$2/bin/npm" <<EOF
+#!/usr/bin/env bash
+echo "npm \$*" >> "$2/calls"
+EOF
+  cat >"$2/bin/uv" <<EOF
+#!/usr/bin/env bash
+echo "uv \$*" >> "$2/calls"
+EOF
+  chmod +x "$2/bin/npm" "$2/bin/uv"
+  PATH="$2/bin:$PATH"
+  show_cmd() { printf "SHOW:%s\n" "$*"; }
+  run_bounded() { shift; "$@"; }
+  dry_out="$(UPDATE_ALL_DRY_RUN=1 run_stale_cache_cleanup)"
+  [ ! -e "$2/calls" ] &&
+    grep -Fq "SHOW:npm cache verify" <<<"$dry_out" &&
+    grep -Fq "SHOW:timeout 20s uv cache prune" <<<"$dry_out" &&
+    UPDATE_ALL_DRY_RUN=0 run_stale_cache_cleanup &&
+    grep -Fxq "npm cache verify" "$2/calls" &&
+    grep -Fxq "uv cache prune" "$2/calls"
+' _ "$ROOT_DIR" "$tmpdir/stale-cleanup"; then pass
+else fail "run_stale_cache_cleanup must preview in dry-run and run npm/uv stale cleanup in live mode"; fi
 
 # shellcheck disable=SC2016 # The child shell expands the fixture arguments.
 if XDG_CONFIG_HOME="$tmpdir/menu-config" bash --noprofile --norc -c '
@@ -1508,8 +1548,9 @@ assert_contains "$void_out" "sudo xbps-remove -Ooy" "Void cleanup dry-run must u
 assert_not_contains "$void_out" "xbps-remove -Oo)" "Void cleanup prompt must not omit -y flag on xbps-remove -Ooy"
 assert_not_contains "$void_out" "$ sudo env DEBIAN_FRONTEND=noninteractive" "Void dry-run must never invoke apt-get"
 
-# Gate B regression: cleanup_status_for / cleanup_note_for must not mask dnf5/zypper/xbps FAIL as SKIP
+# Gate B regression: cleanup_status_for / cleanup_note_for must not mask apt autoclean/dnf5/zypper/xbps FAIL as SKIP
 for _cl_case in \
+  "apt autoclean|apt autoclean failed" \
   "dnf5 autoremove|dnf5 autoremove failed" \
   "zypper cleanup|zypper clean failed" \
   "xbps cleanup|xbps-remove failed"; do

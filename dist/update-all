@@ -64,6 +64,7 @@ _ua_reclaimed_kb=0
 _ua_firmware_choice="no"
 _ua_apt_cleanup_choice="no"
 _ua_workstation_cleanup_choice="no"
+_ua_no_cleanup=0
 _ua_answer_all_choice="no"
 
 _ua_distro_id=""
@@ -2371,7 +2372,7 @@ collect_optional_choices() {
     printf '   %bAll (-a/--all):%b safe cleanup choices auto-approved with zero interactive prompts.\n' "$C_OK" "$C_RESET"
     printf '   Firmware stays strictly opt-in via --firmware so hardware is never flashed unexpectedly.\n\n'
   elif [ "$nonint" = 1 ]; then
-    printf '   %bNon-interactive:%b optional cleanup and firmware choices default to no.\n\n' "$C_HEADER" "$C_RESET"
+    printf '   %bNon-interactive:%b full cleanup and firmware choices default to no.\n\n' "$C_HEADER" "$C_RESET"
   else
     printf '   %bAnswer the optional risky or cleanup questions now.%b\n' "$C_HEADER" "$C_RESET"
     printf '   Type %ba%b or %ball%b once to answer yes to every remaining optional question in this run.\n' "$C_CMD" "$C_RESET" "$C_CMD" "$C_RESET"
@@ -2423,6 +2424,14 @@ collect_optional_choices() {
     fi
   fi
 
+  if [ "${_ua_no_cleanup:-0}" = 1 ]; then
+    printf '   %bCleanup disabled by --no-cleanup.%b\n' "$C_TIP" "$C_RESET"
+    recompute_needs_sudo
+    return 0
+  fi
+  if [ "$cli_all" = 0 ] && [ "$UPDATE_ALL_DRY_RUN" = 0 ]; then
+    printf '   %bRoutine cleanup%b prunes stale apt, npm, and uv caches automatically. Use --no-cleanup to skip.\n' "$C_LABEL" "$C_RESET"
+  fi
   if [ "$_ua_has_apt" = 1 ] || [ "$_ua_has_dnf" = 1 ] || [ "$_ua_has_pacman" = 1 ] || [ "$_ua_has_zypper" = 1 ] || [ "$_ua_has_apk" = 1 ] || [ "$_ua_has_xbps" = 1 ]; then
     if declare -F cleanup_question >/dev/null 2>&1; then
       if [ "$UPDATE_ALL_DRY_RUN" = 1 ]; then cleanup_question preview
@@ -2435,7 +2444,7 @@ collect_optional_choices() {
     elif [ "$cli_all" = 1 ]; then
       _ua_apt_cleanup_choice="yes"
       printf '%bALL%b %s package cleanup -> yes\n' "$C_OK" "$C_RESET" "$_ua_sys_pkg_mgr"
-    elif ask_optional_choice "Run ${_ua_sys_pkg_mgr} cleanup at the end? This can purge unneeded packages and clear package caches."; then
+    elif ask_optional_choice "Also run full ${_ua_sys_pkg_mgr} cleanup? This can purge unneeded packages and clear package caches."; then
       _ua_apt_cleanup_choice="yes"
     else
       _ua_apt_cleanup_choice="no"
@@ -2455,7 +2464,7 @@ collect_optional_choices() {
   elif [ "$cli_all" = 1 ]; then
     _ua_workstation_cleanup_choice="yes"
     printf '%bALL%b workstation cache cleanup -> yes\n' "$C_OK" "$C_RESET"
-  elif ask_optional_choice "Run workstation cache cleanup at the end? This removes rebuildable caches and old update leftovers."; then
+  elif ask_optional_choice "Also run full workstation cleanup? This clears caches, disabled snap revisions and old logs."; then
     _ua_workstation_cleanup_choice="yes"
   else
     _ua_workstation_cleanup_choice="no"
@@ -4238,6 +4247,25 @@ done
   return "$code"
 }
 
+run_stale_cache_cleanup() {
+  local code=0
+  if command -v npm >/dev/null 2>&1; then
+    if [ "${UPDATE_ALL_DRY_RUN:-0}" = 1 ]; then
+      show_cmd npm cache verify
+    else
+      run_bounded "${UPDATE_ALL_STEP_TIMEOUT:-600s}" npm cache verify || code=$?
+    fi
+  fi
+  if command -v uv >/dev/null 2>&1; then
+    if [ "${UPDATE_ALL_DRY_RUN:-0}" = 1 ]; then
+      show_cmd timeout 20s uv cache prune
+    else
+      run_bounded 20s uv cache prune || code=$?
+    fi
+  fi
+  return "$code"
+}
+
 run_cleanup_phase() {
   local pkg_mgr dnf_bin="" step_label step_title step_status="SKIP" ws_status="SKIP" clean_rc=0 ws_rc=0 ws_note supported_pkg_mgr=1
   pkg_mgr="$(_cleanup_detect_pkg_mgr)"
@@ -4260,12 +4288,19 @@ run_cleanup_phase() {
     *)      step_label="system package cleanup"; step_title="system package cleanup"; supported_pkg_mgr=0 ;;
   esac
 
+  if [ "$pkg_mgr" = apt ] && ! choice_is_yes "${_ua_apt_cleanup_choice:-no}"; then
+    step_label="apt autoclean"
+    step_title="apt stale downloads"
+  fi
   if declare -F tui_step_begin >/dev/null 2>&1; then
     tui_step_begin "apt-cleanup" "$step_label"
   fi
   section "${step_title}"
   tool_card "cleanup" "$step_title"
-  if [ "$supported_pkg_mgr" -eq 0 ]; then
+  if [ "${_ua_no_cleanup:-0}" = 1 ]; then
+    skip_step "$step_label" "disabled by --no-cleanup"
+    step_status="SKIP"
+  elif [ "$supported_pkg_mgr" -eq 0 ]; then
     if [ "$pkg_mgr" = "none" ]; then
       skip_step "$step_label" "no supported Linux system package manager (apt/dnf/pacman/zypper/apk/xbps) detected"
     else
@@ -4273,7 +4308,6 @@ run_cleanup_phase() {
     fi
     step_status="SKIP"
   else
-    printf '   %b%s%b %s\n\n' "${C_LABEL:-}" "upfront choice" "${C_RESET:-}" "${_ua_apt_cleanup_choice:-no}"
     if choice_is_yes "${_ua_apt_cleanup_choice:-no}"; then
       run_system_pkg_cleanup
       clean_rc=$?
@@ -4284,12 +4318,17 @@ run_cleanup_phase() {
         track "$step_label" 1 "" "" "${pkg_mgr} cleanup returned exit=${clean_rc}"
         step_status="FAIL"
       fi
+    elif [ "$pkg_mgr" = apt ]; then
+      if [ "${UPDATE_ALL_DRY_RUN:-0}" = 1 ]; then
+        show_cmd sudo apt-get autoclean
+      else
+        _cleanup_run_apt autoclean || clean_rc=$?
+      fi
+      track "$step_label" "$clean_rc" "" "" "remove obsolete package downloads"
+      step_status="$_ua_last_status"
     else
-      skip_step "$step_label" "skipped by upfront choice; no packages removed or cache cleaned"
+      skip_step "$step_label" "full package cleanup requires opt-in"
       step_status="SKIP"
-      add_concern "System package cleanup skipped" \
-        "No ${pkg_mgr}-owned cleanup ran, so auto-removable packages and download caches may remain." \
-        "This is safe. Run update-all again and answer yes to ${pkg_mgr} cleanup when you want that maintenance."
     fi
   fi
   if declare -F tui_step_end >/dev/null 2>&1; then
@@ -4301,8 +4340,10 @@ run_cleanup_phase() {
   fi
   section "workstation cache cleanup"
   tool_card "cleanup" "workstation cache cleanup"
-  printf '   %b%s%b %s\n\n' "${C_LABEL:-}" "upfront choice" "${C_RESET:-}" "${_ua_workstation_cleanup_choice:-no}"
-  if choice_is_yes "${_ua_workstation_cleanup_choice:-no}"; then
+  if [ "${_ua_no_cleanup:-0}" = 1 ]; then
+    skip_step "workstation cache cleanup" "disabled by --no-cleanup"
+    ws_status="SKIP"
+  elif choice_is_yes "${_ua_workstation_cleanup_choice:-no}"; then
     run_workstation_cleanup
     ws_rc=$?
     ws_note="safe rebuildable cache sweep; archives, LLM weights, databases, and project data left alone"
@@ -4315,12 +4356,13 @@ run_cleanup_phase() {
     else
       ws_status="FAIL"
     fi
+  elif command -v npm >/dev/null 2>&1 || command -v uv >/dev/null 2>&1; then
+    run_stale_cache_cleanup || ws_rc=$?
+    track "workstation cache cleanup" "$ws_rc" "" "" "prune stale npm and uv cache entries where installed"
+    ws_status="$_ua_last_status"
   else
-    skip_step "workstation cache cleanup" "skipped by upfront choice; no non-apt caches removed"
+    skip_step "workstation cache cleanup" "npm and uv unavailable"
     ws_status="SKIP"
-    add_concern "Cache cleanup skipped" \
-      "No broader rebuildable cache cleanup ran, so npm/pip/browser caches may remain." \
-      "This is safe. Run update-all again and answer yes to workstation cache cleanup when you want to reclaim space."
   fi
   if declare -F tui_step_end >/dev/null 2>&1; then
     tui_step_end "workstation-cleanup" "$ws_status"
@@ -7561,7 +7603,7 @@ cleanup_status_for() {
   if [ "$label" = "apt autoremove" ]; then
     for ((i = 0; i < ${#_ua_labels[@]}; i++)); do
       case "${_ua_labels[$i]}" in
-        "dnf5 autoremove"|"dnf autoremove"|"yum autoremove"|"pacman cache clean"|"zypper cleanup"|"apk cache clean"|"xbps cleanup"|"system package cleanup")
+        "apt autoclean"|"dnf5 autoremove"|"dnf autoremove"|"yum autoremove"|"pacman cache clean"|"zypper cleanup"|"apk cache clean"|"xbps cleanup"|"system package cleanup")
           printf '%s' "${_ua_stats[$i]}"
           return 0
           ;;
@@ -7582,7 +7624,7 @@ cleanup_note_for() {
   if [ "$label" = "apt autoremove" ]; then
     for ((i = 0; i < ${#_ua_labels[@]}; i++)); do
       case "${_ua_labels[$i]}" in
-        "dnf5 autoremove"|"dnf autoremove"|"yum autoremove"|"pacman cache clean"|"zypper cleanup"|"apk cache clean"|"xbps cleanup"|"system package cleanup")
+        "apt autoclean"|"dnf5 autoremove"|"dnf autoremove"|"yum autoremove"|"pacman cache clean"|"zypper cleanup"|"apk cache clean"|"xbps cleanup"|"system package cleanup")
           printf '%s' "${_ua_notes[$i]}"
           return 0
           ;;
@@ -7660,10 +7702,16 @@ save_run_report() (
 show_run_report() {
   [ "${UPDATE_ALL_DRY_RUN:-0}" = 0 ] || return 0
   if save_run_report; then
-    printf '  %b%s Last run%b  %s\n' "$C_PATH" "$G_ARROW" "$C_RESET" "$_ua_last_run_path"
-    if [ "${#_ua_diagnostics[@]}" -gt 0 ] || [ "${#_ua_sec_kind[@]}" -gt 0 ]; then
-      cat -- "$_ua_last_run_path"
+    local summary_color="$C_OK" summary_glyph="$G_OK"
+    if [ "${_ua_count_fail:-0}" -gt 0 ]; then
+      summary_color="$C_BAD"; summary_glyph="$G_FAIL"
+    elif [ "${#_ua_diagnostics[@]}" -gt 0 ] || [ "${#_ua_sec_kind[@]}" -gt 0 ]; then
+      summary_color="$C_WARN"; summary_glyph="$G_WARN"
     fi
+    printf '  %b%s Last run%b    %s\n' "$C_PATH" "$G_ARROW" "$C_RESET" "$_ua_last_run_path"
+    printf '    %b%s%b %bSaved private AI handoff (%d failed, %d warnings, %d safety findings) - ask your AI agent to "explain the last run".%b\n\n' \
+      "$summary_color" "$summary_glyph" "$C_RESET" "$C_TIP" \
+      "${_ua_count_fail:-0}" "${#_ua_diagnostics[@]}" "${#_ua_sec_kind[@]}" "$C_RESET"
   else
     printf '  %b%s Could not save the last-run report.%b\n' "$C_WARN" "$G_WARN" "$C_RESET" >&2
   fi
@@ -7977,8 +8025,9 @@ Usage:
 
 Options:
   --dry-run                    Print each update command without applying updates.
-  -a, --all                    Auto-approve routine updates and cleanup. Firmware remains opt-in.
+  -a, --all                    Also approve full package and cache cleanup. Firmware remains opt-in.
                                Use --non-interactive to skip the final menu.
+  --no-cleanup                 Skip all cleanup. By default, routine runs prune stale apt, npm, and uv caches.
   --firmware                   Opt in to applying installable Linux firmware updates (fwupdmgr).
   --no-anim                    Disable live watcher animations and pinned TUI bar.
   --no-color                   Disable ANSI color output (also honors NO_COLOR).
@@ -8021,6 +8070,9 @@ parse_args() {
         ;;
       -a|--all)
         _ua_answer_all_choice="yes"
+        ;;
+      --no-cleanup)
+        _ua_no_cleanup=1
         ;;
       --firmware)
         UPDATE_ALL_FIRMWARE_FLAG=1

@@ -81,7 +81,7 @@ Manual by design:
 
 ## Cleanup Behavior
 
-Cleanup stays opt-in and split into two explicit choices (auto-approved with `-a`/`--all` or typing `a`/`all` upfront):
+Routine runs automatically prune stale caches (`apt-get autoclean`, `npm cache verify`, and bounded `uv cache prune`) unless `--no-cleanup` is passed. Full cleanup stays opt-in and split into two explicit choices (auto-approved with `-a`/`--all` or typing `a`/`all` upfront):
 
 1. **System package cleanup** (distro-aware):
    - `apt`: `apt-get autoremove --purge -y`, `apt-get autoclean`, `apt-get clean`

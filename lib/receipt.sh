@@ -401,7 +401,7 @@ cleanup_status_for() {
   if [ "$label" = "apt autoremove" ]; then
     for ((i = 0; i < ${#_ua_labels[@]}; i++)); do
       case "${_ua_labels[$i]}" in
-        "dnf5 autoremove"|"dnf autoremove"|"yum autoremove"|"pacman cache clean"|"zypper cleanup"|"apk cache clean"|"xbps cleanup"|"system package cleanup")
+        "apt autoclean"|"dnf5 autoremove"|"dnf autoremove"|"yum autoremove"|"pacman cache clean"|"zypper cleanup"|"apk cache clean"|"xbps cleanup"|"system package cleanup")
           printf '%s' "${_ua_stats[$i]}"
           return 0
           ;;
@@ -422,7 +422,7 @@ cleanup_note_for() {
   if [ "$label" = "apt autoremove" ]; then
     for ((i = 0; i < ${#_ua_labels[@]}; i++)); do
       case "${_ua_labels[$i]}" in
-        "dnf5 autoremove"|"dnf autoremove"|"yum autoremove"|"pacman cache clean"|"zypper cleanup"|"apk cache clean"|"xbps cleanup"|"system package cleanup")
+        "apt autoclean"|"dnf5 autoremove"|"dnf autoremove"|"yum autoremove"|"pacman cache clean"|"zypper cleanup"|"apk cache clean"|"xbps cleanup"|"system package cleanup")
           printf '%s' "${_ua_notes[$i]}"
           return 0
           ;;
@@ -500,10 +500,16 @@ save_run_report() (
 show_run_report() {
   [ "${UPDATE_ALL_DRY_RUN:-0}" = 0 ] || return 0
   if save_run_report; then
-    printf '  %b%s Last run%b  %s\n' "$C_PATH" "$G_ARROW" "$C_RESET" "$_ua_last_run_path"
-    if [ "${#_ua_diagnostics[@]}" -gt 0 ] || [ "${#_ua_sec_kind[@]}" -gt 0 ]; then
-      cat -- "$_ua_last_run_path"
+    local summary_color="$C_OK" summary_glyph="$G_OK"
+    if [ "${_ua_count_fail:-0}" -gt 0 ]; then
+      summary_color="$C_BAD"; summary_glyph="$G_FAIL"
+    elif [ "${#_ua_diagnostics[@]}" -gt 0 ] || [ "${#_ua_sec_kind[@]}" -gt 0 ]; then
+      summary_color="$C_WARN"; summary_glyph="$G_WARN"
     fi
+    printf '  %b%s Last run%b    %s\n' "$C_PATH" "$G_ARROW" "$C_RESET" "$_ua_last_run_path"
+    printf '    %b%s%b %bSaved private AI handoff (%d failed, %d warnings, %d safety findings) - ask your AI agent to "explain the last run".%b\n\n' \
+      "$summary_color" "$summary_glyph" "$C_RESET" "$C_TIP" \
+      "${_ua_count_fail:-0}" "${#_ua_diagnostics[@]}" "${#_ua_sec_kind[@]}" "$C_RESET"
   else
     printf '  %b%s Could not save the last-run report.%b\n' "$C_WARN" "$G_WARN" "$C_RESET" >&2
   fi

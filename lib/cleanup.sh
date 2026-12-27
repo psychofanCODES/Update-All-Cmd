@@ -477,6 +477,25 @@ done
   return "$code"
 }
 
+run_stale_cache_cleanup() {
+  local code=0
+  if command -v npm >/dev/null 2>&1; then
+    if [ "${UPDATE_ALL_DRY_RUN:-0}" = 1 ]; then
+      show_cmd npm cache verify
+    else
+      run_bounded "${UPDATE_ALL_STEP_TIMEOUT:-600s}" npm cache verify || code=$?
+    fi
+  fi
+  if command -v uv >/dev/null 2>&1; then
+    if [ "${UPDATE_ALL_DRY_RUN:-0}" = 1 ]; then
+      show_cmd timeout 20s uv cache prune
+    else
+      run_bounded 20s uv cache prune || code=$?
+    fi
+  fi
+  return "$code"
+}
+
 run_cleanup_phase() {
   local pkg_mgr dnf_bin="" step_label step_title step_status="SKIP" ws_status="SKIP" clean_rc=0 ws_rc=0 ws_note supported_pkg_mgr=1
   pkg_mgr="$(_cleanup_detect_pkg_mgr)"
@@ -499,12 +518,19 @@ run_cleanup_phase() {
     *)      step_label="system package cleanup"; step_title="system package cleanup"; supported_pkg_mgr=0 ;;
   esac
 
+  if [ "$pkg_mgr" = apt ] && ! choice_is_yes "${_ua_apt_cleanup_choice:-no}"; then
+    step_label="apt autoclean"
+    step_title="apt stale downloads"
+  fi
   if declare -F tui_step_begin >/dev/null 2>&1; then
     tui_step_begin "apt-cleanup" "$step_label"
   fi
   section "${step_title}"
   tool_card "cleanup" "$step_title"
-  if [ "$supported_pkg_mgr" -eq 0 ]; then
+  if [ "${_ua_no_cleanup:-0}" = 1 ]; then
+    skip_step "$step_label" "disabled by --no-cleanup"
+    step_status="SKIP"
+  elif [ "$supported_pkg_mgr" -eq 0 ]; then
     if [ "$pkg_mgr" = "none" ]; then
       skip_step "$step_label" "no supported Linux system package manager (apt/dnf/pacman/zypper/apk/xbps) detected"
     else
@@ -512,7 +538,6 @@ run_cleanup_phase() {
     fi
     step_status="SKIP"
   else
-    printf '   %b%s%b %s\n\n' "${C_LABEL:-}" "upfront choice" "${C_RESET:-}" "${_ua_apt_cleanup_choice:-no}"
     if choice_is_yes "${_ua_apt_cleanup_choice:-no}"; then
       run_system_pkg_cleanup
       clean_rc=$?
@@ -523,12 +548,17 @@ run_cleanup_phase() {
         track "$step_label" 1 "" "" "${pkg_mgr} cleanup returned exit=${clean_rc}"
         step_status="FAIL"
       fi
+    elif [ "$pkg_mgr" = apt ]; then
+      if [ "${UPDATE_ALL_DRY_RUN:-0}" = 1 ]; then
+        show_cmd sudo apt-get autoclean
+      else
+        _cleanup_run_apt autoclean || clean_rc=$?
+      fi
+      track "$step_label" "$clean_rc" "" "" "remove obsolete package downloads"
+      step_status="$_ua_last_status"
     else
-      skip_step "$step_label" "skipped by upfront choice; no packages removed or cache cleaned"
+      skip_step "$step_label" "full package cleanup requires opt-in"
       step_status="SKIP"
-      add_concern "System package cleanup skipped" \
-        "No ${pkg_mgr}-owned cleanup ran, so auto-removable packages and download caches may remain." \
-        "This is safe. Run update-all again and answer yes to ${pkg_mgr} cleanup when you want that maintenance."
     fi
   fi
   if declare -F tui_step_end >/dev/null 2>&1; then
@@ -540,8 +570,10 @@ run_cleanup_phase() {
   fi
   section "workstation cache cleanup"
   tool_card "cleanup" "workstation cache cleanup"
-  printf '   %b%s%b %s\n\n' "${C_LABEL:-}" "upfront choice" "${C_RESET:-}" "${_ua_workstation_cleanup_choice:-no}"
-  if choice_is_yes "${_ua_workstation_cleanup_choice:-no}"; then
+  if [ "${_ua_no_cleanup:-0}" = 1 ]; then
+    skip_step "workstation cache cleanup" "disabled by --no-cleanup"
+    ws_status="SKIP"
+  elif choice_is_yes "${_ua_workstation_cleanup_choice:-no}"; then
     run_workstation_cleanup
     ws_rc=$?
     ws_note="safe rebuildable cache sweep; archives, LLM weights, databases, and project data left alone"
@@ -554,12 +586,13 @@ run_cleanup_phase() {
     else
       ws_status="FAIL"
     fi
+  elif command -v npm >/dev/null 2>&1 || command -v uv >/dev/null 2>&1; then
+    run_stale_cache_cleanup || ws_rc=$?
+    track "workstation cache cleanup" "$ws_rc" "" "" "prune stale npm and uv cache entries where installed"
+    ws_status="$_ua_last_status"
   else
-    skip_step "workstation cache cleanup" "skipped by upfront choice; no non-apt caches removed"
+    skip_step "workstation cache cleanup" "npm and uv unavailable"
     ws_status="SKIP"
-    add_concern "Cache cleanup skipped" \
-      "No broader rebuildable cache cleanup ran, so npm/pip/browser caches may remain." \
-      "This is safe. Run update-all again and answer yes to workstation cache cleanup when you want to reclaim space."
   fi
   if declare -F tui_step_end >/dev/null 2>&1; then
     tui_step_end "workstation-cleanup" "$ws_status"
