@@ -38,7 +38,7 @@ Modern Linux developer machines juggle OS packages, Homebrew/Linuxbrew, Node/Bun
 ## Inside a Real Run (Sanitized Terminal Captures)
 
 Real terminal output captured directly from `update-all` running on Linux with secrets, hostnames, and personal paths sanitized:
-
+**Some ASCII elements in the capture are disfigured, they look fine in the actual TUI**
 <table>
   <tr>
     <td width="50%" valign="top">
